@@ -1,0 +1,56 @@
+# Hollow Hub
+
+Guia interativo: Hollow Knight — Jornada até a Radiância.
+
+Guia interativo e checklist de progressão de Hollow Knight (React + TypeScript + Vite + Tailwind + Lucide). Sem login nem servidor.
+
+## Executar
+```
+npm install
+npm run dev      # desenvolvimento
+npm test         # testes de integridade dos dados
+npm run build    # build de produção (dist/)
+```
+
+
+## Funcionalidades
+- **Rota principal:** 13 capítulos com objetivos marcáveis, filtros (todos, concluídos, pendentes, opcionais, obrigatórios), progresso geral, por capítulo e por região, e botão "Continuar a rota".
+- **Colecionáveis:** 16 fragmentos de máscara, 9 de receptáculo, 6 Minérios Pálidos, 8 entalhes extras, larvas (0–46) e metas de essência da Vidente. Itens repetidos entre listas contam uma vez só.
+- **Amuletos:** 45 amuletos e simulador de entalhes (recusa combinações inválidas) com 6 combinações sugeridas.
+- **Ferrão:** Artes do Ferrão e melhorias. **Habilidades:** movimento, Ferrão dos Sonhos e feitiços. **Chefes:** rota, opcionais, Guerreiros dos Sonhos, chefes de sonho e extras.
+- **Mapas:** mapa interativo do Scripter's War incorporado (se o site permitir) e progresso por região.
+- **Imagens:** toque para ampliar; se uma imagem falhar, aparece um ícone com link para a fonte.
+- **Executáveis:** o GitHub gera o `.exe` (Windows, Electron) e o `.apk` (Android nativo com WebView) automaticamente, só pelo GitHub; veja "Gerar os executáveis".
+- **Salvamento:** automático em localStorage (`hk-guide-v1`), com exportar/importar JSON e reinício com confirmação. A estrutura (`useProgress`) está isolada para permitir sincronização futura.
+
+## Estrutura
+`src/data` (conteúdo, separado do visual) · `src/components` (Checklist, ImageViewer, WikiLink, CharmBuilder, etc.) · `src/hooks` · testes em `src/data/data.test.ts`.
+
+## Verificação dos dados
+Fonte principal: https://hollowknight.wiki/ (Mask_Shard_(Hollow_Knight), Vessel_Fragment, Sly, Dream_Nail, Charms, Charm_Notches, Pale_Ore, Nosk, Shade_Cloak, Nail_Arts, Bosses, Dream_Boss e as páginas de cada região e item).
+Quando a wiki não bastava, os dados foram conferidos em outras fontes: fextralife, nintendolife, segmentnext, gamerant, gamerwalkthroughs, pockettactics, thegamer, vandal.elespanol, cbr, indiegameculture, pindrop e guias da Steam.
+Fontes tratadas como pouco confiáveis (contradizem a wiki): rogueranker.com e vandal.elespanol.com em alguns itens.
+- Preços: da wiki quando visíveis; senão, consenso de guias.
+- Nenhum colecionável é obrigatório para enfrentar a Radiância. Obrigatório, recomendado, opcional e conteúdo extra (Hidden Dreams, Grimm Troupe) estão indicados em cada item.
+- Itens com "Nenhum requisito listado/confirmado" não têm requisito descrito na wiki.
+- Imagens: arquivos da CDN da wiki (hash do caminho validado em amostras conhecidas); mapas e imagens são da wiki, não desenhados por este projeto.
+
+## Testes manuais sugeridos (celular e computador)
+1. Marcar/desmarcar objetivos e conferir os percentuais (geral, capítulo, região).
+2. Fechar e reabrir o navegador: o progresso deve continuar.
+3. Exportar JSON, reiniciar, importar o arquivo e conferir a restauração (inclui larvas).
+4. Abrir alguns links da wiki e tocar em imagens para ampliar.
+5. Amuletos: marcar "Possuo", equipar até o limite de entalhes e tentar exceder.
+6. Mapas: "Mostrar o mapa aqui" (em branco = o site não permite incorporação; use o link).
+
+## Gerar os executáveis (somente pelo GitHub)
+Nada precisa ser instalado nem rodado no seu computador.
+
+1. Crie um repositório vazio no GitHub e envie todo o conteúdo deste projeto para a raiz (confira que a pasta `.github/workflows` subiu).
+2. Na aba **Actions**, os fluxos **Build PC (.exe)** e **Build APK** rodam sozinhos a cada envio para `main` (ou use "Run workflow").
+3. Baixe os arquivos em **Releases** (tags `pc-N` e `apk-N`) ou em **Artifacts** da execução.
+
+- **Windows:** `HollowHub-Setup-1.0.0.exe` (instalador, em português, com atalhos) e `HollowHub-Portable-1.0.0.exe`. O `.exe` não é assinado, então o SmartScreen pode avisar ("Mais informações" → "Executar assim mesmo").
+- **Android:** `app-debug.apk`, gerado pelo `projeto.sh` (projeto Kotlin + WebView criado na hora a partir do app compilado) e assinado com a chave embutida `hollowhub.p12`, então atualizações instalam por cima.
+
+O progresso fica salvo em cada aparelho; use Exportar/Importar JSON para levar de um para outro.

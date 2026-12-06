@@ -1,0 +1,31 @@
+import type { Chapter } from '../types'
+const W = 'https://hollowknight.wiki/w/'
+// verified:true = página apareceu nos resultados da wiki; false = pendente de verificação
+export const chapter1: Chapter = { id: 'cap-1', title: 'Capítulo 1 — Progresso inicial', objectives: [
+ { id: 'c1-vengeful', name: 'Obter o Espírito Vingativo', region: 'Encruzilhadas Esquecidas (Ancestral Mound)',
+   description: 'Primeiro feitiço: um espírito que voa à frente e queima inimigos.',
+   prerequisites: 'Chegar ao Ancestral Mound.', reward: 'Espírito Vingativo (Vengeful Spirit)', kind: 'obrigatorio',
+   wiki: { url: W + 'Vengeful_Spirit', verified: true }, note: 'Dado pelo Snail Shaman (wiki e Nintendo Life). Necessário para o Caminho Verde.' },
+ { id: 'c1-greenpath', name: 'Explorar o Caminho Verde (Greenpath)', region: 'Caminho Verde',
+   description: 'Região a oeste das Encruzilhadas, onde ocorre a luta contra Hornet.',
+   prerequisites: 'Derrotar um Elder Baldur, o que exige o feitiço Espírito Vingativo.', reward: 'Acesso a Hornet', kind: 'obrigatorio',
+   wiki: { url: W + 'Greenpath', verified: true }, note: 'Confirmado na wiki (Lake of Unn).' },
+ { id: 'c1-mothwing', name: 'Obter a Capa de Asa de Mariposa', region: 'Caminho Verde',
+   description: 'Permite avançar uma curta distância (dash), inclusive no ar.',
+   prerequisites: 'Derrotar Hornet no Caminho Verde.', reward: 'Capa de Asa de Mariposa (Mothwing Cloak)', kind: 'obrigatorio',
+   wiki: { url: W + 'Mothwing_Cloak', verified: true },
+   image: { src: 'http://cdn.wikimg.net/en/hkwiki/images/thumb/8/87/Icon_HK_Mothwing_Cloak_Art.png/32px-Icon_HK_Mothwing_Cloak_Art.png', alt: 'Mothwing Cloak' } },
+ { id: 'c1-crossroads', name: 'Explorar as Encruzilhadas Esquecidas', region: 'Encruzilhadas Esquecidas',
+   description: 'Região inicial abaixo de Dirtmouth.', prerequisites: 'Nenhum confirmado.', reward: 'Pendente de verificação', kind: 'recomendado',
+   wiki: { url: W + 'Forgotten_Crossroads', verified: true } },
+ { id: 'c1-mantis', name: 'Obter a Garra de Louva-a-Deus', region: 'Aldeia dos Louva-a-Deus (Mantis Village)',
+   description: 'Permite agarrar paredes e saltar a partir delas.',
+   prerequisites: 'Fica na Mantis Village. Capa de Asa de Mariposa recomendada.', reward: 'Garra de Louva-a-Deus (Mantis Claw)', kind: 'obrigatorio',
+   wiki: { url: W + 'Mantis_Claw', verified: true },
+   image: { src: 'http://cdn.wikimg.net/en/hkwiki/images/thumb/b/be/Icon_HK_Mantis_Claw_Art.png/32px-Icon_HK_Mantis_Claw_Art.png', alt: 'Mantis Claw' } },
+ { id: 'c1-soulmaster', name: 'Derrotar o Mestre das Almas e obter o Mergulho Desolador', region: 'Cidade das Lágrimas (Santuário das Almas)',
+   description: 'Chefe no topo do Soul Sanctum; recompensa o feitiço Desolate Dive.',
+   prerequisites: 'Chegar ao topo do Soul Sanctum. Garra de Louva-a-Deus recomendada por guias (a wiki não especifica; outro guia diz que os desenvolvedores esperam esse chefe logo após entrar na Cidade).',
+   reward: 'Mergulho Desolador (Desolate Dive)', kind: 'obrigatorio',
+   wiki: { url: W + 'Desolate_Dive', verified: true }, note: 'Chefe: Soul Master (hollowknight.wiki/w/Soul_Master).' },
+]}
