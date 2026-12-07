@@ -2,7 +2,7 @@
   "name": "hollow-hub",
   "productName": "Hollow Hub",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Hollow Hub — guia interativo de Hollow Knight até a Radiância",
   "author": "Hollow Hub",

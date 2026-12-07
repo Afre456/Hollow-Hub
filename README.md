@@ -17,8 +17,9 @@ npm run build    # build de produção (dist/)
 - **Rota principal:** 13 capítulos com objetivos marcáveis, filtros (todos, concluídos, pendentes, opcionais, obrigatórios), progresso geral, por capítulo e por região, e botão "Continuar a rota".
 - **Colecionáveis:** 16 fragmentos de máscara, 9 de receptáculo, 6 Minérios Pálidos, 8 entalhes extras, larvas (0–46) e metas de essência da Vidente. Itens repetidos entre listas contam uma vez só.
 - **Amuletos:** 45 amuletos e simulador de entalhes (recusa combinações inválidas) com 6 combinações sugeridas.
-- **Ferrão:** Artes do Ferrão e melhorias. **Habilidades:** movimento, Ferrão dos Sonhos e feitiços. **Chefes:** rota, opcionais, Guerreiros dos Sonhos, chefes de sonho e extras.
-- **Mapas:** mapa interativo do Scripter's War incorporado (se o site permitir) e progresso por região.
+- **Ferrão:** Artes do Ferrão e melhorias. **Habilidades:** movimento, Ferrão dos Sonhos e feitiços, cada uma com quando obter (capítulo) e, nos feitiços, como obter. **Chefes:** rota, opcionais, Guerreiros dos Sonhos, chefes de sonho e extras.
+- **Mapas:** tela inicial do app; o mapa interativo do Scripter's War carrega sozinho (se o site permitir), com tela cheia, link para nova aba e progresso por região.
+- **Menu lateral:** oculto; abre pelo botão no topo ou deslizando da borda esquerda da tela (e fecha deslizando para a esquerda). Progresso, exportar, importar e reiniciar ficam no menu.
 - **Imagens:** toque para ampliar; se uma imagem falhar, aparece um ícone com link para a fonte.
 - **Executáveis:** o GitHub gera o `.exe` (Windows, Electron) e o `.apk` (Android nativo com WebView) automaticamente, só pelo GitHub; veja "Gerar os executáveis".
 - **Salvamento:** automático em localStorage (`hk-guide-v1`), com exportar/importar JSON e reinício com confirmação. A estrutura (`useProgress`) está isolada para permitir sincronização futura.
@@ -41,7 +42,8 @@ Fontes tratadas como pouco confiáveis (contradizem a wiki): rogueranker.com e v
 3. Exportar JSON, reiniciar, importar o arquivo e conferir a restauração (inclui larvas).
 4. Abrir alguns links da wiki e tocar em imagens para ampliar.
 5. Amuletos: marcar "Possuo", equipar até o limite de entalhes e tentar exceder.
-6. Mapas: "Mostrar o mapa aqui" (em branco = o site não permite incorporação; use o link).
+6. Mapas: abre como tela inicial (em branco = o site não permite incorporação; use "Abrir em nova aba").
+7. Menu: abrir pelo botão e deslizando da borda esquerda; fechar deslizando para a esquerda ou tocando fora.
 
 ## Gerar os executáveis (somente pelo GitHub)
 Nada precisa ser instalado nem rodado no seu computador.
@@ -50,7 +52,10 @@ Nada precisa ser instalado nem rodado no seu computador.
 2. Na aba **Actions**, os fluxos **Build PC (.exe)** e **Build APK** rodam sozinhos a cada envio para `main` (ou use "Run workflow").
 3. Baixe os arquivos em **Releases** (tags `pc-N` e `apk-N`) ou em **Artifacts** da execução.
 
-- **Windows:** `HollowHub-Setup-1.0.0.exe` (instalador, em português, com atalhos) e `HollowHub-Portable-1.0.0.exe`. O `.exe` não é assinado, então o SmartScreen pode avisar ("Mais informações" → "Executar assim mesmo").
+- **Windows:** `HollowHub-Setup-1.1.0.exe` (instalador, em português, com atalhos) e `HollowHub-Portable-1.1.0.exe`. O `.exe` não é assinado, então o SmartScreen pode avisar ("Mais informações" → "Executar assim mesmo").
 - **Android:** `app-debug.apk`, gerado pelo `projeto.sh` (projeto Kotlin + WebView criado na hora a partir do app compilado) e assinado com a chave embutida `hollowhub.p12`, então atualizações instalam por cima.
 
 O progresso fica salvo em cada aparelho; use Exportar/Importar JSON para levar de um para outro.
+
+## Versão 1.1.0
+Menu lateral oculto (botão ou deslizar da borda), Mapa como tela inicial com carregamento automático, novo objetivo "Obter as Vozes Uivantes" no capítulo 6 (Fog Canyon) e campos "Quando"/"Como" nas habilidades.
