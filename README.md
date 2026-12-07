@@ -20,8 +20,8 @@ npm run build    # build de produção (dist/)
 - **Ferrão:** Artes do Ferrão e melhorias. **Habilidades:** movimento, Ferrão dos Sonhos e feitiços, cada uma com quando obter (capítulo) e, nos feitiços, como obter. **Chefes:** rota, opcionais, Guerreiros dos Sonhos, chefes de sonho e extras.
 - **Mapas:** tela inicial do app; o mapa interativo do Scripter's War carrega sozinho (se o site permitir), com tela cheia, link para nova aba e progresso por região.
 - **Menu lateral:** oculto; abre pelo botão no topo ou deslizando da borda esquerda da tela (e fecha deslizando para a esquerda). Progresso, exportar, importar e reiniciar ficam no menu.
-- **Imagens:** toque para ampliar; se uma imagem falhar, aparece um ícone com link para a fonte.
-- **Executáveis:** o GitHub gera o `.exe` (Windows, Electron) e o `.apk` (Android nativo com WebView) automaticamente, só pelo GitHub; veja "Gerar os executáveis".
+- **Imagens:** toque para ampliar. Cartões sem imagem fixa buscam a imagem principal da página na wiki oficial (API do MediaWiki, com cache local); imagens fixas tentam https antes de http. Se não houver imagem ou a API falhar, aparece um ícone com link para a página.
+- **Executáveis:** o GitHub gera o `.exe` (Windows, Electron) e o `.apk` (Android nativo com WebView) automaticamente, juntos no mesmo release; veja "Gerar os executáveis".
 - **Salvamento:** automático em localStorage (`hk-guide-v1`), com exportar/importar JSON e reinício com confirmação. A estrutura (`useProgress`) está isolada para permitir sincronização futura.
 
 ## Estrutura
@@ -48,14 +48,21 @@ Fontes tratadas como pouco confiáveis (contradizem a wiki): rogueranker.com e v
 ## Gerar os executáveis (somente pelo GitHub)
 Nada precisa ser instalado nem rodado no seu computador.
 
-1. Crie um repositório vazio no GitHub e envie todo o conteúdo deste projeto para a raiz (confira que a pasta `.github/workflows` subiu).
-2. Na aba **Actions**, os fluxos **Build PC (.exe)** e **Build APK** rodam sozinhos a cada envio para `main` (ou use "Run workflow").
-3. Baixe os arquivos em **Releases** (tags `pc-N` e `apk-N`) ou em **Artifacts** da execução.
+1. Crie um repositório no GitHub e envie o projeto para a raiz (confira que a pasta `.github/workflows` subiu).
+2. Na aba **Actions**, o fluxo **Gerar EXE e APK (mesmo release)** roda sozinho a cada envio para `main` (ou use "Run workflow").
+3. Ao terminar, baixe tudo em **Releases**, no mesmo release (tag `vX.Y.Z-N`): `HollowHub-Setup-X.Y.Z.exe`, `HollowHub-Portable-X.Y.Z.exe` e `HollowHub-X.Y.Z.apk`.
 
-- **Windows:** `HollowHub-Setup-1.1.0.exe` (instalador, em português, com atalhos) e `HollowHub-Portable-1.1.0.exe`. O `.exe` não é assinado, então o SmartScreen pode avisar ("Mais informações" → "Executar assim mesmo").
-- **Android:** `app-debug.apk`, gerado pelo `projeto.sh` (projeto Kotlin + WebView criado na hora a partir do app compilado) e assinado com a chave embutida `hollowhub.p12`, então atualizações instalam por cima.
+- **Windows:** o `.exe` não é assinado, então o SmartScreen pode avisar ("Mais informações" → "Executar assim mesmo").
+- **Android:** gerado pelo `projeto.sh` (projeto Kotlin + WebView criado na hora a partir do app compilado) e assinado com a chave embutida `hollowhub.p12`, então atualizações instalam por cima.
 
 O progresso fica salvo em cada aparelho; use Exportar/Importar JSON para levar de um para outro.
+
+## Atualizar pelo celular (um arquivo só)
+Envie o zip de atualização para a **raiz** do repositório (Add file → Upload files) com qualquer nome que contenha `atualizacao`. O fluxo extrai o zip por cima do projeto, apaga o zip, faz o commit e gera o release com o `.exe` e o `.apk`. Arquivos dentro de `.github/` não são aplicados por esse método (o GitHub não permite); se uma atualização mudar o fluxo, edite `release.yml` direto no site.
+
+## Versão 1.2.0
+Um único fluxo gera o `.exe` e o `.apk` no mesmo release, e a atualização pode ser aplicada enviando um zip pelo celular.
+Imagens automáticas vindas da wiki oficial em chefes, ferrão, habilidades, objetivos e regiões (Mapas), com cache local e https primeiro.
 
 ## Versão 1.1.0
 Menu lateral oculto (botão ou deslizar da borda), Mapa como tela inicial com carregamento automático, novo objetivo "Obter as Vozes Uivantes" no capítulo 6 (Fog Canyon) e campos "Quando"/"Como" nas habilidades.
