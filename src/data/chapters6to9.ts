@@ -5,6 +5,9 @@ const o = (id: string, name: string, region: string, description: string, prereq
   page?: string, v = true, note?: string): Objective => ({ id, name, region, description, prerequisites, reward, kind, note, wiki: page ? { url: W + page, verified: v } : undefined })
 
 export const chapter6: Chapter = { id: 'cap-6', title: 'Capítulo 6 — Jardim da Rainha', objectives: [
+ o('c6-wraiths', 'Obter as Vozes Uivantes (Howling Wraiths)', 'Fog Canyon (Overgrown Mound)', 'Feitiço que dispara uma explosão de ALMA para cima. Fica no Overgrown Mound, no lado oeste da Fog Canyon, ao lado da entrada do Jardim da Rainha.',
+   'Garra de Louva-a-Deus. A Fog Canyon fica entre o Caminho Verde e os Wastes Fúngicos.', 'Vozes Uivantes (Howling Wraiths)', 'recomendado', 'Howling_Wraiths', true,
+   'Quando: na primeira visita à Fog Canyon, antes do capítulo 7 (é preciso para o Grito do Abismo). Como: atravesse a sala de Squits e encoste no espírito ao lado do corpo do Snail Shaman. Confirmado em: wiki, playerassist e gamerwalkthroughs.'),
  o('c6-traitor', 'Derrotar o Lorde Traidor', 'Jardim da Rainha', 'Chefe na estufa ao norte; os portões se fecham até vencer duas ondas de Mantis Traidores.',
    'Chegar ao Jardim da Rainha.', 'Acesso à câmara da Dama Branca', 'obrigatorio', 'Queen%27s_Gardens', true, 'Confirmado em: wiki, fextralife e gamerwalkthroughs.'),
  o('c6-lady', 'Falar com a Dama Branca (primeira metade do Kingsoul)', 'Jardim da Rainha (noroeste)', 'Ela entrega o Fragmento Branco, metade do amuleto Kingsoul.',
@@ -22,7 +25,7 @@ export const chapter7: Chapter = { id: 'cap-7', title: 'Capítulo 7 — Borda do
  o('c7-shade', 'Obter a Capa Sombria', 'Abismo (extremo leste)', 'Versão melhorada da Capa de Asa de Mariposa: atravessa inimigos e Portões das Sombras.',
    'Marca do Rei, Capa de Asa de Mariposa, Garra de Louva-a-Deus e Asas do Monarca; acender o farol antes de cruzar o mar do Vazio.', 'Capa Sombria (Shade Cloak)', 'obrigatorio', 'Shade_Cloak', true, 'Confirmado em: wiki (Shade Cloak e Save Points), gamerwalkthroughs e listium. Fica na fonte de Vazio, no extremo leste.'),
  o('c7-shriek', 'Obter o Grito do Abismo', 'Abismo (extremo oeste)', 'Melhoria de Vozes Uivantes: fique no pedestal e use o feitiço.',
-   'Vozes Uivantes (Overgrown Mound, Fog Canyon; exige a Garra de Louva-a-Deus), Marca do Rei, Capa de Asa de Mariposa e Asas do Monarca.', 'Grito do Abismo (Abyss Shriek)', 'opcional', 'Abyss_Shriek', true,
+   'Vozes Uivantes (objetivo do capítulo 6, no Overgrown Mound), Marca do Rei, Capa de Asa de Mariposa e Asas do Monarca.', 'Grito do Abismo (Abyss Shriek)', 'opcional', 'Abyss_Shriek', true,
    'Confirmado em: wiki (Save Points), gamerwalkthroughs e listium: use as Vozes Uivantes no pedestal da sala mais a oeste.'),
 ]}
 
