@@ -1,0 +1,111 @@
+name: Gerar EXE e APK (mesmo release)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.github/**']
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  # Se existir um zip "*atualizacao*.zip" na raiz do repositório (enviado pelo celular),
+  # ele é extraído por cima do projeto, o zip é apagado e o build segue com o resultado.
+  apply:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.fin.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar zip de atualização (se houver)
+        run: |
+          shopt -s nullglob nocaseglob
+          zips=(*atualizacao*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo "Nenhum zip de atualização na raiz."; exit 0; fi
+          for z in "${zips[@]}"; do
+            echo "Aplicando: $z"
+            rm -rf /tmp/up && mkdir /tmp/up && unzip -q -o "$z" -d /tmp/up
+            src=/tmp/up
+            if [ "$(ls -A /tmp/up | wc -l)" -eq 1 ] && [ -d "/tmp/up/$(ls -A /tmp/up)" ]; then src="/tmp/up/$(ls -A /tmp/up)"; fi
+            (cd "$src" && tar --exclude='./.github' -cf - .) | tar -xf -
+            git rm -q -f -- "$z"
+          done
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Aplicar atualização enviada pelo celular"
+          git push
+      - id: fin
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: apply
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.apply.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hollow-hub-windows
+          path: release/*.exe
+
+  android:
+    needs: apply
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.apply.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - run: bash projeto.sh
+      - run: gradle -p android assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hollow-hub-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  release:
+    needs: [apply, windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.apply.outputs.sha }}
+      - id: v
+        run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          path: saida
+      - run: mv saida/hollow-hub-apk/app-debug.apk "saida/HollowHub-${{ steps.v.outputs.v }}.apk"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.v }}-${{ github.run_number }}
+          name: Hollow Hub ${{ steps.v.outputs.v }} (build ${{ github.run_number }})
+          target_commitish: ${{ needs.apply.outputs.sha }}
+          files: |
+            saida/hollow-hub-windows/*.exe
+            saida/HollowHub-${{ steps.v.outputs.v }}.apk
