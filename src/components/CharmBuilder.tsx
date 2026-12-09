@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { charms, exclusive, presets } from '../data/charms'
 import WikiLink from './WikiLink'
 import GameImage from './GameImage'
+import { localImages } from '../services/localImage'
 type P = { done: Record<string, boolean>; toggle: (id: string) => void }
 export default function CharmBuilder({ done, toggle }: P) {
   const [msg, setMsg] = useState('')
@@ -35,7 +36,7 @@ export default function CharmBuilder({ done, toggle }: P) {
       <p className="text-xs text-slate-400">As combinações são sugestões do guia, montadas a partir dos efeitos descritos na wiki; só equipam o que você possui e que cabe nos entalhes.</p>
     </div>
     <ul className="space-y-2">{charms.map(c => <li key={c.id} className={`flex gap-3 p-3 rounded border list-none ${done[`eq:${c.id}`] ? 'border-gold bg-deep' : 'border-line bg-panel'}`}>
-      <GameImage src={c.img} alt={c.name} href={c.page} />
+      <GameImage local={localImages('c', c.id)} src={c.img} alt={c.name} href={c.page} />
       <div className="text-sm min-w-0 space-y-1 flex-1">
         <div className="font-semibold"><WikiLink link={{ url: c.page, verified: true }}>{c.name}</WikiLink> <span className="text-gold text-xs">· {c.cost} entalhe(s){c.extra ? ' · extra' : ''}</span></div>
         <p>{c.effect}</p>

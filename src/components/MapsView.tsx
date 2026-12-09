@@ -3,6 +3,7 @@ import { ExternalLink, Maximize2 } from 'lucide-react'
 import { chapters } from '../data'
 import WikiLink from './WikiLink'
 import GameImage from './GameImage'
+import { localImages } from '../services/localImage'
 type P = { done: Record<string, boolean> }
 const W = 'https://hollowknight.wiki/w/'
 const MAP = 'https://scripterswar.com/hollowknight/map'
@@ -28,7 +29,7 @@ export default function MapsView({ done }: P) {
     <ul className="grid gap-2 sm:grid-cols-2">{regions.map(([name, key, page]) => {
       const objs = all.filter(o => o.region.includes(key)), n = objs.filter(o => done[o.id]).length
       return <li key={name} className="p-3 rounded border border-line bg-panel list-none text-sm flex gap-3">
-        <GameImage alt={name} href={W + page} wikiTitle={decodeURIComponent(page)} />
+        <GameImage local={localImages('r', page)} alt={name} href={W + page} wikiTitle={decodeURIComponent(page)} />
         <div className="min-w-0 flex-1 space-y-1"><div className="font-semibold"><WikiLink link={{ url: W + page, verified: true }}>{name}</WikiLink></div>
         <p className="text-slate-400">Objetivos da rota: {n}/{objs.length}</p>
         <div className="h-1.5 bg-deep rounded"><div className="h-1.5 rounded bg-gold" style={{ width: `${objs.length ? (n / objs.length) * 100 : 0}%` }} /></div></div></li> })}</ul>

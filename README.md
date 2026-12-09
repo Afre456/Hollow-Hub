@@ -21,7 +21,7 @@ npm run build    # build de produção (dist/)
 - **Ferrão:** Artes do Ferrão e melhorias. **Habilidades:** movimento, Ferrão dos Sonhos e feitiços, cada uma com quando obter (capítulo) e, nos feitiços, como obter. **Chefes:** rota, opcionais (agora com Gruz Mother e The Collector), Guerreiros dos Sonhos, chefes de sonho e extras.
 - **Mapas:** tela inicial do app; o mapa interativo do Scripter's War carrega sozinho (se o site permitir), com tela cheia, link para nova aba e progresso por região.
 - **Menu lateral:** oculto; abre pelo botão no topo ou deslizando da borda esquerda da tela (e fecha deslizando para a esquerda). Progresso, exportar, importar e reiniciar ficam no menu.
-- **Imagens:** toque para ampliar. Cartões sem imagem fixa buscam a imagem principal da página na wiki oficial (API do MediaWiki, com cache local); imagens fixas tentam https antes de http. Se não houver imagem ou a API falhar, aparece um ícone com link para a página.
+- **Imagens:** 136 imagens vão dentro do app (`public/img`), então funcionam offline. Toque para ampliar; quando existe variação (arquivo `NNNv`), aparece o selo 1/2 e dá para alternar com as setas. Sem imagem local, o app tenta a wiki oficial e, por último, mostra o ícone com link.
 - **Executáveis:** o GitHub gera o `.exe` (Windows, Electron) e o `.apk` (Android nativo com WebView) automaticamente, juntos no mesmo release; veja "Gerar os executáveis".
 - **Salvamento:** automático em localStorage (`hk-guide-v1`), com exportar/importar JSON e reinício com confirmação. A estrutura (`useProgress`) está isolada para permitir sincronização futura.
 
@@ -60,6 +60,15 @@ O progresso fica salvo em cada aparelho; use Exportar/Importar JSON para levar d
 
 ## Atualizar pelo celular (um arquivo só)
 Envie o zip de atualização para a **raiz** do repositório (Add file → Upload files) com qualquer nome que contenha `atualizacao`. O fluxo extrai o zip por cima do projeto, apaga o zip, faz o commit e gera o release com o `.exe` e o `.apk`. Arquivos dentro de `.github/` não são aplicados por esse método (o GitHub não permite); se uma atualização mudar o fluxo, edite `release.yml` direto no site.
+
+## Imagens do app
+- Arquivos: `public/img/NNN.webp` (principal) e `NNNv.webp` (variação opcional), até 512 px.
+- A ligação número → item está em `src/data/imageMap.ts`; a lista com nome, origem na wiki e onde cada imagem é usada está em `docs/lista-imagens.csv`.
+- Para trocar uma imagem, substitua o arquivo com o mesmo número. Para criar uma variação, adicione `NNNv.webp` e inclua o número em `VARIANTS`.
+- O teste `images.test.ts` confere se todo número do mapa tem arquivo.
+
+## Versão 1.4.0
+Imagens próprias dentro do app (136 + 14 variações, funcionam offline e eliminam as falhas de carregamento da wiki) e visualizador com setas para as variações.
 
 ## Versão 1.3.0
 Aba "Rumo ao 112%", capítulos 14–17 (conteúdo extra gratuito), filtro "extras", Gruz Mother, The Collector e Troupe Master Grimm entre os chefes, e o texto de "Região" dos objetivos vira link para a página do lugar na wiki.

@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { maskShards, vesselFragments, paleOre, essence, notches, grubRewards, type Group } from '../data/collectibles'
 import WikiLink from './WikiLink'
 import GameImage from './GameImage'
+import { localImages } from '../services/localImage'
 const B = 'http://cdn.wikimg.net/en/hkwiki/images/'
 const thumb = (p: string) => B + 'thumb/' + p + '/200px-' + p.split('/').pop()
 type P = { done: Record<string, boolean>; toggle: (id: string) => void }
@@ -17,7 +18,7 @@ function GroupView({ g, done, toggle, extra }: P & { g: Group; extra?: (n: numbe
     <div className="text-sm flex justify-between"><span>Encontrados: <b>{n}/{g.total}</b></span><span>{Math.floor(n / g.per)} {g.unit}{extra ? ` · ${extra(n)}` : ''}</span></div>
     <Bar n={n} t={g.total} />
     <ul className="space-y-2">{g.items.map(i => <li key={i.id} className={`flex gap-3 p-3 rounded border list-none ${done[i.id] ? 'border-gold/40 bg-deep/60 opacity-80' : 'border-line bg-panel'}`}>
-      {i.img && <GameImage src={B + i.img} fallback={thumb(i.img)} alt={i.name} href={i.wiki?.url} />}
+      {(i.img || localImages('k', i.id).length > 0) && <GameImage local={localImages('k', i.id)} src={i.img ? B + i.img : undefined} fallback={i.img ? thumb(i.img) : undefined} alt={i.name} href={i.wiki?.url} />}
       <Box on={!!done[i.id]} label={`Marcar ${i.name}`} onClick={() => !(i.id === 'mask-grubfather' || i.id === 'ore-grubfather') && toggle(i.id)} />
       <div className="text-sm min-w-0"><div className="font-semibold"><WikiLink link={i.wiki}>{i.name}</WikiLink></div>
         <p className="text-slate-400"><b>Local:</b> {i.location} · <b>Requisito:</b> {i.requirement}</p>{i.note && <p className="text-xs text-gold">{i.note}</p>}</div></li>)}</ul></section>
