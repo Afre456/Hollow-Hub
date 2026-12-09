@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Download, Upload, RotateCcw, Compass, Gem, Sparkles, Sword, Skull, Map as MapIcon, Wand2, Menu, X, Percent, Gamepad2 } from 'lucide-react'
+import { Download, Upload, RotateCcw, Menu, X, Disc3 } from 'lucide-react'
 import { chapters } from './data'
 import { useProgress } from './hooks/useProgress'
 import ObjectiveItem from './components/ObjectiveItem'
@@ -11,18 +11,23 @@ import MapsView from './components/MapsView'
 import AbilitiesView from './components/AbilitiesView'
 import Completion112 from './components/Completion112'
 import SaveSync from './components/SaveSync'
+import ScrollPicker from './components/nav/ScrollPicker'
+import RadialMenu from './components/nav/RadialMenu'
+import DialMenu from './components/nav/DialMenu'
+import { navItems, type View } from './components/nav/navItems'
 const FILTERS = ['todos', 'concluidos', 'pendentes', 'opcionais', 'obrigatorios', 'extras'] as const
 type F = typeof FILTERS[number]
-const NAV = [['mapas', 'Mapa', MapIcon], ['rota', 'Rota principal', Compass], ['completude', 'Rumo ao 112%', Percent], ['colecionaveis', 'Colecionáveis', Gem], ['amuletos', 'Amuletos', Sparkles],
-  ['ferrao', 'Ferrão', Sword], ['chefes', 'Chefes', Skull], ['habilidades', 'Habilidades', Wand2]] as const
-const NAV_ALL = window.electronAPI ? [...NAV, ['jogo', 'Jogo (PC)', Gamepad2] as const] : NAV
-type View = typeof NAV[number][0] | 'jogo'
+const PC = !!window.electronAPI
+const NAV_ALL = navItems(PC)
+const coarse = () => window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768
 const pct = (n: number, t: number) => (t ? Math.round((n / t) * 100) : 0)
 export default function App() {
   const { done, counts, merge, setCount, toggle, reset, exportJson, importJson } = useProgress()
   const [filter, setFilter] = useState<F>('todos')
   const [view, setView] = useState<View>('mapas')
+  const [sel, setSel] = useState<View>('mapas') // seção destacada na lista (a tela troca após uma pausa)
   const [menu, setMenu] = useState(false)
+  const [wheel, setWheel] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const all = useMemo(() => chapters.flatMap(c => c.objectives), [])
@@ -30,13 +35,15 @@ export default function App() {
   const next = all.find(o => !done[o.id])
   const show = (o: typeof all[number]) => filter === 'todos' || (filter === 'concluidos' && done[o.id]) || (filter === 'pendentes' && !done[o.id]) ||
     (filter === 'opcionais' && o.kind === 'opcional') || (filter === 'obrigatorios' && o.kind === 'obrigatorio') || (filter === 'extras' && o.kind === 'extra')
-  useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
+  useEffect(() => { const t = setTimeout(() => setView(sel), 220); return () => clearTimeout(t) }, [sel])
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); else if (e.key === 'Tab' && !coarse() && !wheel && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); setWheel(true) } }
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [wheel])
   const onImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; if (!f) return
     try { await importJson(f) } catch { alert('Arquivo de progresso inválido.') }
     e.target.value = ''
   }
-  const go = (v: View) => { setView(v); setMenu(false); window.scrollTo({ top: 0 }) }
+  const go = (v: View) => { setSel(v); setView(v); setMenu(false); setWheel(false); window.scrollTo({ top: 0 }) }
   // Gesto: deslizar para a direita a partir da borda esquerda abre o menu; deslizar para a esquerda fecha.
   const start = (e: React.TouchEvent) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }
   const end = (e: React.TouchEvent, open: boolean) => {
@@ -47,9 +54,10 @@ export default function App() {
   return (
     <div className="min-h-dvh">
       <header className="fixed top-0 inset-x-0 z-20 h-14 flex items-center gap-3 px-3 bg-void/95 border-b border-line backdrop-blur">
-        <button aria-label="Abrir menu" aria-expanded={menu} onClick={() => setMenu(true)} className="p-2 rounded border border-line bg-panel"><Menu size={18} /></button>
+        <button aria-label="Abrir abas" aria-expanded={menu} onClick={() => setMenu(true)} className="p-2 rounded border border-line bg-panel"><Menu size={18} /></button>
+        <button aria-label="Abrir a roda de seções" title={coarse() ? 'Roda' : 'Roda (Tab)'} onClick={() => setWheel(true)} className="p-2 rounded border border-line bg-panel"><Disc3 size={18} /></button>
         <div className="font-serif text-xl text-ice">Hollow Hub</div>
-        <div className="ml-auto text-xs text-slate-400">{NAV_ALL.find(n => n[0] === view)?.[1]} · {pct(count, total)}%</div>
+        <div className="ml-auto text-xs text-slate-400 inline-flex items-center gap-1">{(() => { const c = NAV_ALL.find(n => n.id === view); return c ? <><c.Icon size={13} />{c.label}</> : null })()} · {pct(count, total)}%</div>
       </header>
       {/* faixa de borda para o gesto de abrir o menu (funciona também sobre o mapa) */}
       <div className="fixed left-0 top-14 bottom-0 w-4 z-30 md:hidden" onTouchStart={start} onTouchEnd={e => end(e, true)} />
@@ -59,7 +67,7 @@ export default function App() {
         <div className="flex items-center justify-between"><span className="font-serif text-xl text-ice">Hollow Hub</span><button aria-label="Fechar menu" onClick={() => setMenu(false)} className="p-1"><X size={18} /></button></div>
         <div className="space-y-1 text-sm"><div className="flex justify-between"><span>Progresso da rota</span><b>{pct(count, total)}%</b></div>
           <div className="h-2 bg-void rounded"><div className="h-2 rounded bg-gold transition-all" style={{ width: `${pct(count, total)}%` }} /></div><div className="text-xs text-slate-400">{count}/{total} objetivos</div></div>
-        <nav className="flex flex-col gap-2">{NAV_ALL.map(([k, l, Icon]) => <button key={k} onClick={() => go(k)} className={`px-3 py-2 rounded border text-left inline-flex items-center gap-2 ${view === k ? 'bg-ice text-void border-ice' : 'border-line bg-panel'}`}><Icon size={16} />{l}</button>)}</nav>
+        <ScrollPicker items={NAV_ALL} value={sel} onChange={setSel} onActivate={() => setMenu(false)} />
         <div className="mt-auto space-y-2 text-xs">
           <button onClick={exportJson} className="w-full px-2 py-2 border border-line rounded inline-flex gap-2 items-center"><Download size={14} />Exportar progresso</button>
           <button onClick={() => file.current?.click()} className="w-full px-2 py-2 border border-line rounded inline-flex gap-2 items-center"><Upload size={14} />Importar progresso</button>
@@ -95,5 +103,6 @@ export default function App() {
           })}
         </>}
       </main>
+      {wheel && (coarse() ? <DialMenu items={NAV_ALL} value={sel} onChange={v => setSel(v)} onClose={() => setWheel(false)} /> : <RadialMenu items={NAV_ALL} value={sel} onSelect={go} onClose={() => setWheel(false)} />)}
     </div>)
 }

@@ -16,7 +16,7 @@ npm run build    # build de produção (dist/)
 ## Funcionalidades
 - **Rota principal:** 17 capítulos (13 do jogo base + 4 de conteúdo extra gratuito: Hidden Dreams, Grimm Troupe, Lifeblood e Godmaster) com objetivos marcáveis, filtros (todos, concluídos, pendentes, opcionais, obrigatórios, extras), progresso geral, por capítulo e por região, e botão "Continuar a rota".
 - **Rumo ao 112%:** tabela de completude da wiki (100% do jogo base + 12% de conteúdo extra); o que você já marcou nas outras abas conta automaticamente, com "Próximos passos sugeridos" na ordem da rota.
-- **Jogo (PC):** só na versão Windows. Lê (somente leitura) os saves do Hollow Knight e marca no guia o que o jogo já registra; veja "Conexão com o jogo".
+- **Jogo (PC):** só na versão Windows. Lê (somente leitura) os saves do Hollow Knight, marca no guia o que o jogo já registra e traz um explorador do que foi pego e de onde; veja "Conexão com o jogo" e "Explorador do save".
 - **Colecionáveis:** 16 fragmentos de máscara, 9 de receptáculo, 6 Minérios Pálidos, 8 entalhes extras, larvas (0–46) e metas de essência da Vidente. Itens repetidos entre listas contam uma vez só.
 - **Amuletos:** 45 amuletos e simulador de entalhes (recusa combinações inválidas) com 6 combinações sugeridas.
 - **Ferrão:** Artes do Ferrão e melhorias. **Habilidades:** movimento, Ferrão dos Sonhos e feitiços, cada uma com quando obter (capítulo) e, nos feitiços, como obter. **Chefes:** rota, opcionais (agora com Gruz Mother e The Collector), Guerreiros dos Sonhos, chefes de sonho e extras.
@@ -68,11 +68,23 @@ Na versão Windows aparece a aba **Jogo (PC)**. O app lê, sem nunca alterar, os
 - Os nomes dos campos do save foram escritos a partir do formato conhecido do jogo e ainda não foram conferidos com um save real. Se algo não marcar, use o botão "Diagnóstico (JSON)" na aba e envie o arquivo para ajustar.
 - No Android e na web a aba não aparece. O código fica em `electron/save.cjs` (leitura), `src/services/saveMap.ts` (campos do save → itens do guia) e `src/components/SaveSync.tsx`.
 
+## Explorador do save (PC)
+Na aba "Jogo (PC)": lista, por região e sala, os registros de larvas, fragmentos de máscara e de receptáculo, entalhes e minério encontrados no save (os demais objetos ficam em "Outros itens", com busca), e permite abrir qualquer arquivo (`user#.dat`, `.bak` ou `.json`) pelo botão "Abrir outro arquivo…". Os fragmentos comprados com o Sly e os entalhes da Salubra passam a marcar os itens correspondentes em Colecionáveis. Os nomes de objetos do save foram escritos a partir do formato conhecido do jogo e não foram testados com um save real; use "Diagnóstico (JSON)" se algo não aparecer.
+
+## Navegação (v2)
+- **Abas (PC e celular):** botão ☰ ou deslizar da borda esquerda. É uma lista "de tambor": role (roda do mouse ou dedo) e a opção do centro fica grande e clara, as outras escurecem e encolhem conforme se afastam; a tela troca após uma breve pausa.
+- **Roda radial (PC):** tecla **Tab** (ou o botão de disco) abre a roda; passe o mouse, use setas/scroll, números 1–9, clique ou Enter. Esc ou Tab fecha.
+- **Roda rotativa (celular):** o botão de disco abre um semicírculo na base; arraste para os lados e a roda gira trazendo a opção para o topo, com vibração leve.
+- As animações respeitam a opção "reduzir movimento" do sistema.
+
 ## Imagens do app
 - Arquivos: `public/img/NNN.webp` (principal) e `NNNv.webp` (variação opcional), até 512 px.
 - A ligação número → item está em `src/data/imageMap.ts`; a lista com nome, origem na wiki e onde cada imagem é usada está em `docs/lista-imagens.csv`.
 - Para trocar uma imagem, substitua o arquivo com o mesmo número. Para criar uma variação, adicione `NNNv.webp` e inclua o número em `VARIANTS`.
 - O teste `images.test.ts` confere se todo número do mapa tem arquivo.
+
+## Versão 1.6.0
+Navegação nova (lista de tambor, roda radial no PC e roda rotativa no celular), explorador do save por região e sala, abrir outro arquivo de save e marcação dos fragmentos do Sly e entalhes da Salubra.
 
 ## Versão 1.5.0
 Aba "Jogo (PC)" (leitura do save do jogo, só no Windows), "Próximos passos sugeridos" na aba Rumo ao 112% e entalhes de amuleto calculados a partir do save.

@@ -98,8 +98,24 @@ ipcMain.handle('saves:read', (_e, slot) => {
   try {
     const s = Number(slot); if (![1, 2, 3, 4].includes(s)) return { ok: false, error: 'Slot inválido' }
     const obj = decode(fs.readFileSync(path.join(getDir(), `user${s}.dat`)))
-    return { ok: true, playerData: obj.playerData || obj }
+    return { ok: true, playerData: obj.playerData || obj, sceneData: obj.sceneData || null }
   } catch (err) { return { ok: false, error: String(err && err.message || err) } }
+})
+ipcMain.handle('saves:pick', async () => {
+  const r = await dialog.showOpenDialog(win, { properties: ['openFile'], title: 'Abrir arquivo de save do Hollow Knight', defaultPath: getDir(), filters: [{ name: 'Saves (.dat, .bak, .json)', extensions: ['dat', 'bak', 'json'] }] })
+  if (r.canceled || !r.filePaths[0]) return null
+  try { const obj = decode(fs.readFileSync(r.filePaths[0])); return { ok: true, file: r.filePaths[0], playerData: obj.playerData || obj, sceneData: obj.sceneData || null } }
+  catch (err) { return { ok: false, file: r.filePaths[0], error: String(err && err.message || err) } }
+})
+ipcMain.handle('saves:choose', async () => {
+  const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Pasta dos saves do Hollow Knight' })
+  if (!r.canceled && r.filePaths[0]) { dir = r.filePaths[0]; try { fs.writeFileSync(cfgFile(), JSON.stringify({ dir })) } catch { /* sem permissão */ } if (watcher) { watcher.close(); watcher = null } }
+  return getDir()
+})
+ipcMain.handle('saves:watch', () => {
+  if (watcher) return true
+  let t = null
+  try { watcher = fs.watch(getDir(), (_ev, name) => { if (name && /^user[1-4]\.dat$/.test(name)) { clearTimeout(t); t = setTimeout(() => win && win.webContents.send('saves:changed'), 800) } }); return true } catch { return false }
 })
 ipcMain.handle('saves:choose', async () => {
   const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Pasta dos saves do Hollow Knight' })

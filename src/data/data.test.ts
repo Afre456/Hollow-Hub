@@ -84,3 +84,15 @@ describe('leitura do save', () => {
     expect(CHARM_BY_NUMBER).toHaveLength(41)
   })
 })
+
+import { scanScenes, regionOf } from '../services/saveMap'
+describe('explorador do save', () => {
+  it('agrupa itens por tipo e região', () => {
+    const items = scanScenes({ persistentBoolItems: [{ id: 'Grub Bottle', sceneName: 'Crossroads_05', activated: true }, { id: 'Heart Piece', sceneName: 'Mines_20', activated: true }, { id: 'Lever', sceneName: 'Deepnest_East_03', activated: false }],
+      persistentIntItems: [{ id: 'Vessel Fragment', sceneName: 'Fungus1_13', value: 1 }] })
+    expect(items.find(i => i.kind === 'grub')?.region).toBe('Encruzilhadas Esquecidas')
+    expect(items.find(i => i.kind === 'mask')?.region).toBe('Pico de Cristal')
+    expect(items.find(i => i.kind === 'vessel')?.got).toBe(true)
+    expect(regionOf('Deepnest_East_03')).toBe('Borda do Reino'); expect(regionOf('Deepnest_10')).toBe('Deepnest')
+  })
+})

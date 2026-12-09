@@ -13,7 +13,9 @@ const FLAGS: [string, string[]][] = [
  ['killedGrimm', ['x-grimm']], ['killedNightmareGrimm', ['x-nkg']], ['destroyedNightmareLantern', ['grimm-banish']], ['killedFailedChampion', ['d-failed']], ['killedLostKin', ['d-lostkin']],
  ['killedWhiteDefender', ['x-whitedefender']], ['killedGreyPrince', ['x-greyprince']], ['killedGhostXero', ['w-xero']], ['killedGhostAladar', ['w-gorb']], ['killedGhostHu', ['w-hu']],
  ['killedGhostMarmu', ['w-marmu']], ['killedGhostNoEyes', ['w-noeyes']], ['killedGhostGalien', ['w-galien']], ['killedGhostMarkoth', ['w-markoth']],
- ['colosseumBronzeCompleted', ['notch-7']], ['colosseumSilverCompleted', ['ore-colosseum']], ['colosseumGoldCompleted', ['col-fool']], ['hasGodfinder', ['god-tuner']]]
+ ['colosseumBronzeCompleted', ['notch-7']], ['colosseumSilverCompleted', ['ore-colosseum']], ['colosseumGoldCompleted', ['col-fool']], ['hasGodfinder', ['god-tuner']],
+ ['slyShellFrag1', ['mask-sly1']], ['slyShellFrag2', ['mask-sly2']], ['slyShellFrag3', ['mask-sly3']], ['slyShellFrag4', ['mask-sly4']], ['slyVesselFrag1', ['vessel-sly1']], ['slyVesselFrag2', ['vessel-sly2']],
+ ['salubraNotch1', ['notch-1']], ['salubraNotch2', ['notch-2']], ['salubraNotch3', ['notch-3']], ['salubraNotch4', ['notch-4']]]
 const LEVELS: [string, number, string[]][] = [
  ['fireballLevel', 1, ['sp-vengeful', 'c1-vengeful']], ['fireballLevel', 2, ['sp-shadesoul']], ['quakeLevel', 1, ['sp-dive']], ['quakeLevel', 2, ['sp-dark', 'c2-dive']],
  ['screamLevel', 1, ['sp-wraiths', 'c6-wraiths']], ['screamLevel', 2, ['sp-shriek', 'c7-shriek']],
@@ -48,4 +50,24 @@ export function mapSave(pd: PD): SaveResult {
   if ('grubsCollected' in pd) { matched++; counts.grubs = n(pd.grubsCollected) }
   if ('completionPercentage' in pd) counts.saveCompletion = Math.round(n(pd.completionPercentage))
   return { done, counts, matched }
+}
+
+// ---- Explorador do save: itens coletados e de onde (sceneData do save) ----
+export type SceneKind = 'grub' | 'mask' | 'vessel' | 'notch' | 'ore' | 'outro'
+export interface SceneItem { kind: SceneKind; id: string; scene: string; region: string; got: boolean }
+// Prefixo do nome da cena (sala) -> região do jogo.
+const REGIONS: [RegExp, string][] = [
+ [/^Tutorial/i, 'King\'s Pass'], [/^Town|^Room_(shop|Town|Bretta|mapper|Ouiji|nailsmith|temple|Sly|Charm_Shop|Slug_Shaman)/i, 'Dirtmouth'], [/^Crossroads/i, 'Encruzilhadas Esquecidas'], [/^Fungus1/i, 'Caminho Verde'],
+ [/^Fungus2/i, 'Wastes Fúngicos'], [/^Fungus3/i, 'Fog Canyon / Jardim da Rainha'], [/^Cliffs/i, 'Howling Cliffs'], [/^Ruins/i, 'Cidade das Lágrimas'], [/^RestingGrounds/i, 'Campos de Repouso'],
+ [/^Mines/i, 'Pico de Cristal'], [/^Waterways/i, 'Hidrovias Reais'], [/^Deepnest_East/i, 'Borda do Reino'], [/^Deepnest/i, 'Deepnest'], [/^Abyss|^Room_Final/i, 'Abismo'], [/^Hive/i, 'Colmeia (The Hive)'],
+ [/^White_Palace/i, 'Palácio Branco'], [/^Room_Colosseum/i, 'Coliseu dos Tolos'], [/^Grimm/i, 'Trupe Grimm'], [/^GG_/i, 'Godhome'], [/^Dream/i, 'Sonhos']]
+export const regionOf = (scene: string) => REGIONS.find(([re]) => re.test(scene))?.[1] ?? 'Outros'
+const kindOf = (id: string): SceneKind => /grub/i.test(id) ? 'grub' : /heart.?piece|mask.?shard/i.test(id) ? 'mask' : /vessel.?frag/i.test(id) ? 'vessel' : /notch/i.test(id) ? 'notch' : /pale.?ore/i.test(id) ? 'ore' : 'outro'
+type Row = { id?: string; sceneName?: string; activated?: boolean; value?: number }
+export function scanScenes(sd: unknown): SceneItem[] {
+  const s = sd as { persistentBoolItems?: Row[]; persistentIntItems?: Row[] } | null | undefined
+  const out: SceneItem[] = []
+  for (const r of s?.persistentBoolItems ?? []) if (r.id && r.sceneName) out.push({ kind: kindOf(r.id), id: r.id, scene: r.sceneName, region: regionOf(r.sceneName), got: r.activated === true })
+  for (const r of s?.persistentIntItems ?? []) if (r.id && r.sceneName) out.push({ kind: kindOf(r.id), id: r.id, scene: r.sceneName, region: regionOf(r.sceneName), got: (r.value ?? 0) > 0 })
+  return out
 }
