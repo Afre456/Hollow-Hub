@@ -13,9 +13,9 @@ export default function GameImage({ src, fallback, alt, href, wikiTitle, local =
   useEffect(() => { let on = true; if (!main && !src && !fallback && wikiTitle) wikiImage(wikiTitle).then(u => { if (on && u) { setStep(0); setAuto(u) } }); return () => { on = false } }, [main, src, fallback, wikiTitle])
   const list = useMemo(() => { const base = [src, fallback, auto ?? undefined].filter(Boolean) as string[]; return [...(main ? [main] : []), ...new Set(base.flatMap(u => [https(u), u]))] }, [main, src, fallback, auto])
   const cur = list[step]
-  if (!cur) return <a href={href} target="_blank" rel="noopener noreferrer" title={alt} className="w-16 h-16 shrink-0 border border-line rounded bg-deep grid place-items-center text-slate-500"><Sparkles size={22} /></a>
+  if (!cur) return <a href={href} target="_blank" rel="noopener noreferrer" title={alt} className="w-16 h-16 shrink-0 self-start border border-line rounded bg-deep grid place-items-center text-slate-500"><Sparkles size={22} /></a>
   return <>
-    <button type="button" aria-label={`Ampliar ${alt}`} onClick={() => setOpen(true)} className="shrink-0 relative">
+    <button type="button" aria-label={`Ampliar ${alt}`} onClick={() => setOpen(true)} className="shrink-0 relative self-start">
       <img src={cur} alt={alt} loading="lazy" referrerPolicy="no-referrer" onError={() => setStep(s => s + 1)} className="w-16 h-16 object-contain border border-line rounded bg-deep p-1" />
       {variant && <span className="absolute -bottom-1 -right-1 text-[10px] leading-none px-1 py-0.5 rounded bg-panel border border-line text-gold">1/2</span>}</button>
     {open && <ImageViewer src={cur} extra={variant ? [variant] : []} alt={alt} href={href} onClose={() => setOpen(false)} />}</>

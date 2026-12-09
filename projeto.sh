@@ -319,18 +319,12 @@ cat > $A/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF_FILE'
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/hollow_bg"/>
-    <foreground android:drawable="@drawable/ic_hollow_fg"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
     <monochrome android:drawable="@drawable/ic_hollow_fg"/>
 </adaptive-icon>
 EOF_FILE
-
-cat > $A/app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF_FILE'
-<?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/hollow_bg"/>
-    <item android:drawable="@drawable/ic_hollow_fg"/>
-</layer-list>
-EOF_FILE
+# ícones PNG (legado e camada adaptativa) feitos a partir da arte oficial do app
+cp -r build/android-icons/. $A/app/src/main/res/
 
 # O app web compilado (Vite) vira o conteúdo do APK.
 cp -r dist/. $A/app/src/main/assets/

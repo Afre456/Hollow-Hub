@@ -14,4 +14,8 @@ describe('imagens locais', () => {
     const abas = ['mapas', 'rota', 'completude', 'colecionaveis', 'amuletos', 'ferrao', 'chefes', 'habilidades']
     expect(abas.filter(a => !existsSync(`public/img/nav/${a}.webp`))).toEqual([])
   })
+  it('ícone e capa do app existem (Windows, web e Android)', () => {
+    const arq = ['build/icon.png', 'public/icon.png', 'public/img/capa.webp', ...['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'].flatMap(d => [`build/android-icons/mipmap-${d}/ic_launcher.png`, `build/android-icons/mipmap-${d}/ic_launcher_foreground.png`])]
+    expect(arq.filter(a => !existsSync(a))).toEqual([])
+  })
 })

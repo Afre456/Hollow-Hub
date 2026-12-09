@@ -2,7 +2,7 @@
   "name": "hollow-hub",
   "productName": "Hollow Hub",
   "private": true,
-  "version": "1.6.2",
+  "version": "1.7.0",
   "type": "module",
   "description": "Hollow Hub — guia interativo de Hollow Knight até a Radiância",
   "author": "Hollow Hub",
@@ -19,6 +19,7 @@
     "electron:build": "npm run dist:win"
   },
   "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
     "lucide-react": "^0.383.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

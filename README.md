@@ -77,6 +77,13 @@ Na aba "Jogo (PC)": lista, por região e sala, os registros de larvas, fragmento
 - **Roda rotativa (celular):** o botão de disco abre um semicírculo na base; arraste para os lados e a roda gira trazendo a opção para o topo, com vibração leve.
 - As animações respeitam a opção "reduzir movimento" do sistema.
 
+## Visual, som e efeitos (v1.7)
+- **Identidade:** o ícone e a capa vêm da arte do app (`build/icon.png` para Windows, `public/icon.png` para o navegador e o topo, `build/android-icons/` para o Android, `public/img/capa.webp` no menu). O `projeto.sh` copia os ícones PNG do Android.
+- **Cores e fonte:** paleta noturna azul-índigo com dourado nos ornamentos (`tailwind.config.js`) e a fonte Cinzel embutida no app (`@fontsource/cinzel`), então funciona offline.
+- **Efeitos visuais:** luzes à deriva no fundo (`Ambient.tsx`), brilho dourado nos itens concluídos, faíscas ao marcar, barra de progresso com brilho e transição suave entre telas.
+- **Som:** efeitos sintetizados no próprio app (`services/sfx.ts`, sem arquivos de áudio) para marcar/desmarcar, trocar de tela, abrir/fechar menus e marcos de progresso (25, 50, 75 e 100% e capítulo concluído).
+- **Configurações:** no menu lateral, liga/desliga som, volume e efeitos visuais; o botão de alto-falante no topo silencia rapidamente. As preferências ficam salvas no aparelho e os efeitos já começam desligados se o sistema pedir "reduzir movimento".
+
 ## Ícones das abas
 Cada aba tem seu ícone em `public/img/nav/<id>.webp` (mapas, rota, completude, colecionaveis, amuletos, ferrao, chefes, habilidades), usado na lista, nas rodas e no topo. Para trocar um ícone, substitua o arquivo com o mesmo nome (PNG com fundo transparente convertido para WebP, ~160 px). A aba "Jogo (PC)" mantém o ícone de controle.
 
@@ -85,6 +92,9 @@ Cada aba tem seu ícone em `public/img/nav/<id>.webp` (mapas, rota, completude, 
 - A ligação número → item está em `src/data/imageMap.ts`; a lista com nome, origem na wiki e onde cada imagem é usada está em `docs/lista-imagens.csv`.
 - Para trocar uma imagem, substitua o arquivo com o mesmo número. Para criar uma variação, adicione `NNNv.webp` e inclua o número em `VARIANTS`.
 - O teste `images.test.ts` confere se todo número do mapa tem arquivo.
+
+## Versão 1.7.0
+Novo visual (ícone e capa do app, paleta, fonte Cinzel embutida, efeitos de luz e brilho), efeitos sonoros com volume e botão de mudo, e correção do selo 1/2 das variações de imagem, que aparecia no pé do cartão.
 
 ## Versão 1.6.2
 Ícones próprios nas 8 abas (Mapa, Rota principal, Rumo ao 112%, Colecionáveis, Amuletos, Ferrão, Chefes e Habilidades), em todas as formas de navegação.
