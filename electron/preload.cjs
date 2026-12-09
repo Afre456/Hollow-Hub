@@ -11,4 +11,5 @@ contextBridge.exposeInMainWorld('HollowNative', {
 // Leitura dos saves do jogo (aba "Jogo (PC)").
 contextBridge.exposeInMainWorld('electronAPI', { saves: {
   list: () => ipcRenderer.invoke('saves:list'), read: slot => ipcRenderer.invoke('saves:read', slot), choose: () => ipcRenderer.invoke('saves:choose'), pick: () => ipcRenderer.invoke('saves:pick'),
-  watch: cb => { void ipcRenderer.invoke('saves:watch'); ipcRenderer.on('saves:changed', () => cb()) } } })
+  watch: cb => { void ipcRenderer.invoke('saves:watch'); ipcRenderer.on('saves:changed', () => cb()) } },
+  game: { detect: () => ipcRenderer.invoke('game:detect'), choose: () => ipcRenderer.invoke('game:choose') } })

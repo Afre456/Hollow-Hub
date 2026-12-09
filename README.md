@@ -63,10 +63,11 @@ O progresso fica salvo em cada aparelho; use Exportar/Importar JSON para levar d
 Envie o zip de atualização para a **raiz** do repositório (Add file → Upload files) com qualquer nome que contenha `atualizacao`. O fluxo extrai o zip por cima do projeto, apaga o zip, faz o commit e gera o release com o `.exe` e o `.apk`. Arquivos dentro de `.github/` não são aplicados por esse método (o GitHub não permite); se uma atualização mudar o fluxo, edite `release.yml` direto no site.
 
 ## Conexão com o jogo (versão PC)
-Na versão Windows aparece a aba **Jogo (PC)**. O app lê, sem nunca alterar, os arquivos `user1–4.dat` em `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight\` (dá para escolher outra pasta), mostra a completude registrada pelo jogo e marca no guia o que o save confirma. Itens só são marcados, nunca desmarcados. "Monitorar automaticamente" atualiza sempre que o jogo salva (por exemplo, ao sentar num banco).
-- Fragmentos de máscara e de receptáculo e os entalhes entram como totais, porque o save não diz quais foram pegos.
-- Os nomes dos campos do save foram escritos a partir do formato conhecido do jogo e ainda não foram conferidos com um save real. Se algo não marcar, use o botão "Diagnóstico (JSON)" na aba e envie o arquivo para ajustar.
-- No Android e na web a aba não aparece. O código fica em `electron/save.cjs` (leitura), `src/services/saveMap.ts` (campos do save → itens do guia) e `src/components/SaveSync.tsx`.
+Na versão Windows aparece a aba **Jogo (PC)**. O app lê, sem nunca alterar, os saves `user1–4.dat` (e `user#.modded.json`, de saves com a Modding API) em `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight\` (dá para escolher outra pasta) e detecta sozinho a pasta de instalação (Steam ou GOG, ou escolha manual), mostrando se há Modding API e quais mods. Itens só são marcados no guia, nunca desmarcados. "Monitorar automaticamente" atualiza sempre que o jogo salva (por exemplo, ao sentar num banco).
+- **Relatório por seção:** larvas (46 locais), fragmentos de máscara e de receptáculo, entalhes, minério, diários, selos, ídolos, ovos arcanos e rançosos, mapas, marcadores, 40 amuletos, habilidades e poderes, e passagens e chaves. Cada item mostra a sala e a região; o filtro "só o que falta" lista o que ainda não foi pego.
+- **Marcação automática:** os itens `mask-*`, `vessel-*`, `notch-*` e `ore-*` do guia são marcados conforme o save.
+- Os locais vêm da base do ItemChanger; os nomes de alguns campos do save foram conferidos com código de mods, mas nem todos, e não houve teste com um save real. Se algo não marcar, use "Diagnóstico (JSON)" e envie o arquivo. As larvas da Torre do Amor e do Collector são registradas pelo jogo com um erro conhecido; vale o total do jogo.
+- No Android e na web a aba não aparece. O código fica em `electron/save.cjs` (leitura), `src/services/saveReport.ts` e `src/data/hkLocations.ts` (relatório), `src/services/saveMap.ts` (campos do save → itens do guia) e `src/components/SaveSync.tsx`.
 
 ## Explorador do save (PC)
 Na aba "Jogo (PC)": lista, por região e sala, os registros de larvas, fragmentos de máscara e de receptáculo, entalhes e minério encontrados no save (os demais objetos ficam em "Outros itens", com busca), e permite abrir qualquer arquivo (`user#.dat`, `.bak` ou `.json`) pelo botão "Abrir outro arquivo…". Os fragmentos comprados com o Sly e os entalhes da Salubra passam a marcar os itens correspondentes em Colecionáveis. Os nomes de objetos do save foram escritos a partir do formato conhecido do jogo e não foram testados com um save real; use "Diagnóstico (JSON)" se algo não aparecer.
@@ -92,6 +93,9 @@ Cada aba tem seu ícone em `public/img/nav/<id>.webp` (mapas, rota, completude, 
 - A ligação número → item está em `src/data/imageMap.ts`; a lista com nome, origem na wiki e onde cada imagem é usada está em `docs/lista-imagens.csv`.
 - Para trocar uma imagem, substitua o arquivo com o mesmo número. Para criar uma variação, adicione `NNNv.webp` e inclua o número em `VARIANTS`.
 - O teste `images.test.ts` confere se todo número do mapa tem arquivo.
+
+## Versão 1.8.0
+Vínculo completo com o save e a pasta do jogo: relatório por seção com sala e região de cada item, filtro "só o que falta", detecção da instalação (Steam/GOG), Modding API e mods, e leitura de saves `user#.modded.json`.
 
 ## Versão 1.7.0
 Novo visual (ícone e capa do app, paleta, fonte Cinzel embutida, efeitos de luz e brilho), efeitos sonoros com volume e botão de mudo, e correção do selo 1/2 das variações de imagem, que aparecia no pé do cartão.

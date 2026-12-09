@@ -11,7 +11,7 @@ const fake = {
 const load = Module._load
 Module._load = function (req, ...r) { return req === 'electron' ? fake : load.call(this, req, ...r) }
 try { require(path.join(__dirname, 'main.cjs')) } catch (e) { console.error('main.cjs falhou ao carregar:', e.message); process.exit(1) }
-const need = ['saves:list', 'saves:read', 'saves:pick', 'saves:choose', 'saves:watch', 'hh:saveFile']
+const need = ['saves:list', 'saves:read', 'saves:pick', 'saves:choose', 'saves:watch', 'game:detect', 'game:choose', 'hh:saveFile']
 const faltam = need.filter(n => !handlers.has(n))
 if (faltam.length) { console.error('handlers ausentes:', faltam.join(', ')); process.exit(1) }
 console.log('main.cjs carrega ok (' + handlers.size + ' handlers)')
