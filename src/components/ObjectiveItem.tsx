@@ -1,9 +1,10 @@
 import { Check } from 'lucide-react'
 import type { Objective } from '../types'
 import WikiLink from './WikiLink'
+import PlaceText from './PlaceText'
 import GameImage from './GameImage'
 import { titleFromUrl } from '../services/wikiImage'
-const tag = { obrigatorio: 'Obrigatório', opcional: 'Opcional', recomendado: 'Recomendado' }
+const tag = { obrigatorio: 'Obrigatório', opcional: 'Opcional', recomendado: 'Recomendado', extra: 'Conteúdo extra (DLC gratuito)' }
 export default function ObjectiveItem({ o, done, onToggle }: { o: Objective; done: boolean; onToggle: () => void }) {
   return (
     <li className={`flex gap-3 p-3 rounded border list-none ${done ? 'border-gold/40 bg-deep/60 opacity-80' : 'border-line bg-panel'}`}>
@@ -13,7 +14,7 @@ export default function ObjectiveItem({ o, done, onToggle }: { o: Objective; don
       <div className="min-w-0 text-sm space-y-1">
         <div className={`font-semibold ${done ? 'line-through' : ''}`}><WikiLink link={o.wiki}>{o.name}</WikiLink></div>
         <p>{o.description}</p>
-        <p className="text-slate-400"><b>Região:</b> {o.region} · <b>Requisito:</b> {o.prerequisites} · <b>Recompensa:</b> {o.reward}</p>
+        <p className="text-slate-400"><b>Região:</b> <PlaceText text={o.region} /> · <b>Requisito:</b> {o.prerequisites} · <b>Recompensa:</b> {o.reward}</p>
         <p className="text-xs"><span className="text-gold">{tag[o.kind]}</span>{o.note && <span className="text-slate-400"> · {o.note}</span>}</p>
       </div>
     </li>)

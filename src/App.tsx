@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Download, Upload, RotateCcw, Compass, Gem, Sparkles, Sword, Skull, Map as MapIcon, Wand2, Menu, X } from 'lucide-react'
+import { Download, Upload, RotateCcw, Compass, Gem, Sparkles, Sword, Skull, Map as MapIcon, Wand2, Menu, X, Percent } from 'lucide-react'
 import { chapters } from './data'
 import { useProgress } from './hooks/useProgress'
 import ObjectiveItem from './components/ObjectiveItem'
@@ -9,9 +9,10 @@ import NailAbilities from './components/NailAbilities'
 import BossList from './components/BossList'
 import MapsView from './components/MapsView'
 import AbilitiesView from './components/AbilitiesView'
-const FILTERS = ['todos', 'concluidos', 'pendentes', 'opcionais', 'obrigatorios'] as const
+import Completion112 from './components/Completion112'
+const FILTERS = ['todos', 'concluidos', 'pendentes', 'opcionais', 'obrigatorios', 'extras'] as const
 type F = typeof FILTERS[number]
-const NAV = [['mapas', 'Mapa', MapIcon], ['rota', 'Rota principal', Compass], ['colecionaveis', 'Colecionáveis', Gem], ['amuletos', 'Amuletos', Sparkles],
+const NAV = [['mapas', 'Mapa', MapIcon], ['rota', 'Rota principal', Compass], ['completude', 'Rumo ao 112%', Percent], ['colecionaveis', 'Colecionáveis', Gem], ['amuletos', 'Amuletos', Sparkles],
   ['ferrao', 'Ferrão', Sword], ['chefes', 'Chefes', Skull], ['habilidades', 'Habilidades', Wand2]] as const
 type View = typeof NAV[number][0]
 const pct = (n: number, t: number) => (t ? Math.round((n / t) * 100) : 0)
@@ -26,7 +27,7 @@ export default function App() {
   const total = all.length, count = all.filter(o => done[o.id]).length
   const next = all.find(o => !done[o.id])
   const show = (o: typeof all[number]) => filter === 'todos' || (filter === 'concluidos' && done[o.id]) || (filter === 'pendentes' && !done[o.id]) ||
-    (filter === 'opcionais' && o.kind === 'opcional') || (filter === 'obrigatorios' && o.kind === 'obrigatorio')
+    (filter === 'opcionais' && o.kind === 'opcional') || (filter === 'obrigatorios' && o.kind === 'obrigatorio') || (filter === 'extras' && o.kind === 'extra')
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
   const onImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; if (!f) return
@@ -66,6 +67,7 @@ export default function App() {
       </aside>
       <main className="max-w-5xl mx-auto px-3 pt-16 pb-6 space-y-4">
         {view === 'mapas' && <MapsView done={done} />}
+        {view === 'completude' && <Completion112 done={done} counts={counts} toggle={toggle} />}
         {view === 'colecionaveis' && <Collectibles done={done} toggle={toggle} counts={counts} setCount={setCount} />}
         {view === 'amuletos' && <CharmBuilder done={done} toggle={toggle} />}
         {view === 'ferrao' && <NailAbilities done={done} toggle={toggle} />}

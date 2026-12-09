@@ -14,10 +14,11 @@ npm run build    # build de produção (dist/)
 
 
 ## Funcionalidades
-- **Rota principal:** 13 capítulos com objetivos marcáveis, filtros (todos, concluídos, pendentes, opcionais, obrigatórios), progresso geral, por capítulo e por região, e botão "Continuar a rota".
+- **Rota principal:** 17 capítulos (13 do jogo base + 4 de conteúdo extra gratuito: Hidden Dreams, Grimm Troupe, Lifeblood e Godmaster) com objetivos marcáveis, filtros (todos, concluídos, pendentes, opcionais, obrigatórios, extras), progresso geral, por capítulo e por região, e botão "Continuar a rota".
+- **Rumo ao 112%:** tabela de completude da wiki (100% do jogo base + 12% de conteúdo extra); o que você já marcou nas outras abas conta automaticamente.
 - **Colecionáveis:** 16 fragmentos de máscara, 9 de receptáculo, 6 Minérios Pálidos, 8 entalhes extras, larvas (0–46) e metas de essência da Vidente. Itens repetidos entre listas contam uma vez só.
 - **Amuletos:** 45 amuletos e simulador de entalhes (recusa combinações inválidas) com 6 combinações sugeridas.
-- **Ferrão:** Artes do Ferrão e melhorias. **Habilidades:** movimento, Ferrão dos Sonhos e feitiços, cada uma com quando obter (capítulo) e, nos feitiços, como obter. **Chefes:** rota, opcionais, Guerreiros dos Sonhos, chefes de sonho e extras.
+- **Ferrão:** Artes do Ferrão e melhorias. **Habilidades:** movimento, Ferrão dos Sonhos e feitiços, cada uma com quando obter (capítulo) e, nos feitiços, como obter. **Chefes:** rota, opcionais (agora com Gruz Mother e The Collector), Guerreiros dos Sonhos, chefes de sonho e extras.
 - **Mapas:** tela inicial do app; o mapa interativo do Scripter's War carrega sozinho (se o site permitir), com tela cheia, link para nova aba e progresso por região.
 - **Menu lateral:** oculto; abre pelo botão no topo ou deslizando da borda esquerda da tela (e fecha deslizando para a esquerda). Progresso, exportar, importar e reiniciar ficam no menu.
 - **Imagens:** toque para ampliar. Cartões sem imagem fixa buscam a imagem principal da página na wiki oficial (API do MediaWiki, com cache local); imagens fixas tentam https antes de http. Se não houver imagem ou a API falhar, aparece um ícone com link para a página.
@@ -59,6 +60,9 @@ O progresso fica salvo em cada aparelho; use Exportar/Importar JSON para levar d
 
 ## Atualizar pelo celular (um arquivo só)
 Envie o zip de atualização para a **raiz** do repositório (Add file → Upload files) com qualquer nome que contenha `atualizacao`. O fluxo extrai o zip por cima do projeto, apaga o zip, faz o commit e gera o release com o `.exe` e o `.apk`. Arquivos dentro de `.github/` não são aplicados por esse método (o GitHub não permite); se uma atualização mudar o fluxo, edite `release.yml` direto no site.
+
+## Versão 1.3.0
+Aba "Rumo ao 112%", capítulos 14–17 (conteúdo extra gratuito), filtro "extras", Gruz Mother, The Collector e Troupe Master Grimm entre os chefes, e o texto de "Região" dos objetivos vira link para a página do lugar na wiki.
 
 ## Versão 1.2.0
 Um único fluxo gera o `.exe` e o `.apk` no mesmo release, e a atualização pode ser aplicada enviando um zip pelo celular.

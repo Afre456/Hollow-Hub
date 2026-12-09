@@ -14,7 +14,7 @@ describe('dados do guia', () => {
     const objs = chapters.flatMap(c => c.objectives)
     expect(unique(allIds(objs))).toBe(true)
     objs.forEach(o => { expect(o.name && o.description && o.region && o.prerequisites && o.reward).toBeTruthy() })
-    expect(chapters).toHaveLength(13)
+    expect(chapters).toHaveLength(17)
   })
   it('totais dos colecionáveis batem com a wiki', () => {
     expect(maskShards.items).toHaveLength(16); expect(maskShards.total).toBe(16)
@@ -45,5 +45,18 @@ describe('dados do guia', () => {
   it('links da wiki usam o domínio oficial', () => {
     const urls = [...chapters.flatMap(c => c.objectives).map(o => o.wiki?.url), ...charms.map(c => c.page), ...abilities.map(a => a.page)].filter(Boolean) as string[]
     urls.forEach(u => expect(u.startsWith('https://hollowknight.wiki/w/')).toBe(true))
+  })
+})
+
+import { groups, maxPct } from './completion'
+describe('completude 112%', () => {
+  it('soma 100% do jogo base e 12% de conteúdo extra', () => {
+    expect(maxPct(groups.filter(g => !g.dlc))).toBe(100)
+    expect(maxPct(groups.filter(g => g.dlc))).toBe(12)
+    expect(groups.find(g => g.id === 'charms')!.entries).toHaveLength(36)
+  })
+  it('os ids de amuletos usados existem', () => {
+    const ids = new Set(charms.map(c => c.id))
+    groups.find(g => g.id === 'charms')!.entries.forEach(en => en.any!.forEach(a => expect(ids.has(a.replace('own:', ''))).toBe(true)))
   })
 })

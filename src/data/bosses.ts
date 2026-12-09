@@ -16,6 +16,8 @@ export const bossGroups: BossGroup[] = [
   { id: 'b-radiance', name: 'Radiância', region: 'Sonho da Radiância', arena: 'Dentro do sonho', requirement: 'Coração do Vazio e Ferrão Despertado no Hollow Knight.', reward: 'Final Dream No More', page: W + 'The_Radiance' }] },
  { id: 'optional', title: 'Chefes opcionais', bosses: [
   { id: 'b-mawlek', name: 'Brooding Mawlek', region: 'Encruzilhadas Esquecidas', arena: 'Extremo oeste das Encruzilhadas', requirement: 'Nenhum requisito listado.', reward: 'Fragmento de máscara', page: W + 'Mask_Shard_(Hollow_Knight)' },
+  { id: 'b-gruz', name: 'Gruz Mother', region: 'Encruzilhadas Esquecidas', arena: 'Encruzilhadas Esquecidas', requirement: 'Nenhum requisito listado.', reward: '1% de completude (wiki)', page: W + 'Gruz_Mother' },
+  { id: 'b-collector', name: 'The Collector', region: 'Cidade das Lágrimas', arena: 'Tower of Love, Cidade das Lágrimas', requirement: 'Chave do Amor (Lágrima de Isma para pegá-la).', reward: '1% de completude (wiki)', page: W + 'The_Collector' },
   { id: 'b-mantis', name: 'Mantis Lords', region: 'Aldeia dos Louva-a-Deus', arena: 'Sala dos Mantis Lords', requirement: 'Chegar à Mantis Village.', reward: 'Abre o baú do amuleto Mark of Pride', page: W + 'Charms' },
   { id: 'b-dung', name: 'Dung Defender', region: 'Hidrovias Reais', arena: 'Leste das Hidrovias Reais', requirement: 'Chegar às Hidrovias Reais.', reward: 'Defender\'s Crest', tip: 'Evite as bolas de esterco e golpeie quando ele sair do chão.', page: W + 'Dung_Defender' },
   { id: 'b-flukemarm', name: 'Flukemarm', region: 'Hidrovias Reais', arena: 'Hidrovias Reais', requirement: 'Nenhum confirmado.', reward: 'Flukenest', page: W + 'Charms' },
@@ -36,5 +38,6 @@ export const bossGroups: BossGroup[] = [
  { id: 'extra', title: 'Conteúdo adicional (atualizações gratuitas)', note: 'Opcionais e fora da rota principal.', bosses: [
   { id: 'x-whitedefender', name: 'White Defender', region: 'Hidrovias Reais', arena: 'Corpo do Dung Defender', requirement: 'Conteúdo Hidden Dreams.', reward: '300 de essência', essence: 300, extra: 'Hidden Dreams', page: DB },
   { id: 'x-greyprince', name: 'Grey Prince Zote', region: 'Dirtmouth (porão de Bretta)', arena: 'Porão de Bretta', requirement: 'Conteúdo Hidden Dreams; pode ser perdido.', reward: '300 de essência', essence: 300, extra: 'Hidden Dreams', page: DB },
+  { id: 'x-grimm', name: 'Troupe Master Grimm', region: 'Dirtmouth', arena: 'Tenda da Trupe Grimm', requirement: 'Acender a Nightmare Lantern (Howling Cliffs) e coletar as primeiras chamas.', reward: 'Entalhe de amuleto (Grimm) e 1% de completude', extra: 'Grimm Troupe', page: W + 'Troupe_Master_Grimm' },
   { id: 'x-nkg', name: 'Nightmare King Grimm', region: 'Dirtmouth', arena: 'Tenda da Trupe Grimm', requirement: 'Conteúdo Grimm Troupe.', reward: 'Variante de Grimm', extra: 'Grimm Troupe', page: DB },
   { id: 'x-colosseum', name: 'Provas do Coliseu dos Tolos', region: 'Coliseu dos Tolos', arena: 'Coliseu dos Tolos', requirement: 'Chegar ao Coliseu.', reward: 'Prova do Guerreiro: entalhe. Prova do Conquistador: Minério Pálido.', page: W + 'Pale_Ore' }] }]

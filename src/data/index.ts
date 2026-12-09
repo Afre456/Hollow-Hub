@@ -2,7 +2,9 @@ import type { Chapter } from '../types'
 import { chapter1 } from './chapter1'
 import { chapter2, chapter3, chapter4, chapter5 } from './chapters2to5'
 import { chapter6, chapter7, chapter8, chapter9 } from './chapters6to9'
+import { objectivePage } from './places'
 import { chapter10, chapter11, chapter12, chapter13 } from './chapters10to13'
+import { chapter14, chapter15, chapter16, chapter17 } from './chapters14to17'
 const B = 'http://cdn.wikimg.net/en/hkwiki/images/'
 // Arquivos confirmados na wiki; o caminho hash segue o padrão do MediaWiki (validado em 3 imagens conhecidas).
 const IMAGES: Record<string, string> = {
@@ -16,10 +18,11 @@ const IMAGES: Record<string, string> = {
   'c13-end': '1/12/Ending_3.png',
   'c4-grove': '8/8c/Icon_HK_Isma%27s_Tear.png',
 }
-export const chapters: Chapter[] = [chapter1, chapter2, chapter3, chapter4, chapter5, chapter6, chapter7, chapter8, chapter9, chapter10, chapter11, chapter12, chapter13].map(c => ({
+export const chapters: Chapter[] = [chapter1, chapter2, chapter3, chapter4, chapter5, chapter6, chapter7, chapter8, chapter9, chapter10, chapter11, chapter12, chapter13, chapter14, chapter15, chapter16, chapter17].map(c => ({
   ...c, objectives: c.objectives.map(o => {
     let img = o.image
     if (img && img.src.includes('/thumb/')) img = { ...img, fallback: img.src, src: img.src.replace('/thumb/', '/').replace(/\/\d+px-[^/]+$/, '') }
     if (!img && IMAGES[o.id]) img = { src: B + IMAGES[o.id], alt: o.name }
-    return { ...o, image: img }
-  }) })) // rota completa: capítulos 1–13
+    const pg = objectivePage[o.id]
+    return { ...o, image: img, wiki: pg ? { url: 'https://hollowknight.wiki/w/' + pg, verified: true } : o.wiki }
+  }) })) // rota completa: capítulos 1–13 (jogo base) e 14–17 (conteúdo extra gratuito)
