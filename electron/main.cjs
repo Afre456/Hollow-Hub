@@ -117,17 +117,6 @@ ipcMain.handle('saves:watch', () => {
   let t = null
   try { watcher = fs.watch(getDir(), (_ev, name) => { if (name && /^user[1-4]\.dat$/.test(name)) { clearTimeout(t); t = setTimeout(() => win && win.webContents.send('saves:changed'), 800) } }); return true } catch { return false }
 })
-ipcMain.handle('saves:choose', async () => {
-  const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Pasta dos saves do Hollow Knight' })
-  if (!r.canceled && r.filePaths[0]) { dir = r.filePaths[0]; try { fs.writeFileSync(cfgFile(), JSON.stringify({ dir })) } catch { /* sem permissão */ } if (watcher) { watcher.close(); watcher = null } }
-  return getDir()
-})
-ipcMain.handle('saves:watch', () => {
-  if (watcher) return true
-  let t = null
-  try { watcher = fs.watch(getDir(), (_ev, name) => { if (name && /^user[1-4]\.dat$/.test(name)) { clearTimeout(t); t = setTimeout(() => win && win.webContents.send('saves:changed'), 800) } }); return true } catch { return false }
-})
-
 // ---------- salvar arquivo (Exportar progresso) com diálogo nativo ----------
 ipcMain.handle('hh:saveFile', async (_e, name, text) => {
   if (typeof name !== 'string' || typeof text !== 'string' || text.length > 5 * 1024 * 1024) return false

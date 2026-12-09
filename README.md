@@ -83,6 +83,9 @@ Na aba "Jogo (PC)": lista, por região e sala, os registros de larvas, fragmento
 - Para trocar uma imagem, substitua o arquivo com o mesmo número. Para criar uma variação, adicione `NNNv.webp` e inclua o número em `VARIANTS`.
 - O teste `images.test.ts` confere se todo número do mapa tem arquivo.
 
+## Versão 1.6.1
+Corrige o erro ao abrir o app no Windows ("Attempted to register a second handler for 'saves:choose'"): havia trechos duplicados no `electron/main.cjs`. O teste `check-main.cjs` agora carrega o `main.cjs` com um Electron de mentira e falha se algo quebrar ao iniciar.
+
 ## Versão 1.6.0
 Navegação nova (lista de tambor, roda radial no PC e roda rotativa no celular), explorador do save por região e sala, abrir outro arquivo de save e marcação dos fragmentos do Sly e entalhes da Salubra.
 
