@@ -33,9 +33,9 @@ export const groups: CGroup[] = [
  { id: 'god', title: 'Conteúdo extra: Godmaster (5%)', dlc: true, entries: [e('Godtuner', ['god-tuner']), e('Pantheon of the Master', ['pan-master'], 1, 'Pantheons'), e('Pantheon of the Artist', ['pan-artist'], 1, 'Pantheons'), e('Pantheon of the Sage', ['pan-sage'], 1, 'Pantheons'), e('Pantheon of the Knight', ['pan-knight'], 1, 'Pantheons')] }]
 export const effectiveDone = (done: Record<string, boolean>, counts: Record<string, number>): Record<string, boolean> =>
   ({ ...done, 'mask-grubfather': !!done['mask-grubfather'] || (counts.grubs ?? 0) >= 5, 'ore-grubfather': !!done['ore-grubfather'] || (counts.grubs ?? 0) >= 31 })
-export function entryDone(en: CEntry, d: Record<string, boolean>): boolean {
-  if (en.derived) { const g = en.derived === 'mask' ? maskShards : vesselFragments; return g.items.filter(i => d[i.id]).length >= (en.derived === 'mask' ? 4 : 3) * (en.n ?? 1) }
+export function entryDone(en: CEntry, d: Record<string, boolean>, counts: Record<string, number> = {}): boolean {
+  if (en.derived) { const g = en.derived === 'mask' ? maskShards : vesselFragments; const have = Math.max(g.items.filter(i => d[i.id]).length, counts[en.derived === 'mask' ? 'saveMask' : 'saveVessel'] ?? 0); return have >= (en.derived === 'mask' ? 4 : 3) * (en.n ?? 1) }
   return !!en.any?.some(k => d[k])
 }
-export const sum = (gs: CGroup[], d: Record<string, boolean>) => gs.flatMap(g => g.entries).filter(en => entryDone(en, d)).reduce((s, en) => s + en.pct, 0)
+export const sum = (gs: CGroup[], d: Record<string, boolean>, counts: Record<string, number> = {}) => gs.flatMap(g => g.entries).filter(en => entryDone(en, d, counts)).reduce((s, en) => s + en.pct, 0)
 export const maxPct = (gs: CGroup[]) => gs.flatMap(g => g.entries).reduce((s, en) => s + en.pct, 0)

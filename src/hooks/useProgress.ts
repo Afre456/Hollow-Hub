@@ -9,6 +9,7 @@ export function useProgress() {
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify({ version: 1, ...s })) } catch { /* sem storage */ } }, [s])
   const toggle = useCallback((id: string) => setS(v => ({ ...v, done: { ...v.done, [id]: !v.done[id] } })), [])
   const setCount = useCallback((id: string, n: number) => setS(v => ({ ...v, counts: { ...v.counts, [id]: Math.max(0, n) } })), [])
+  const merge = useCallback((d: Done, c: Counts) => setS(v => ({ done: { ...v.done, ...Object.fromEntries(Object.keys(d).filter(k => d[k]).map(k => [k, true])) }, counts: { ...v.counts, ...Object.fromEntries(Object.entries(c).map(([k, x]) => [k, Math.max(v.counts[k] ?? 0, x)])) } })), [])
   const reset = useCallback(() => setS({ done: {}, counts: {} }), [])
   const exportJson = () => {
     const name = 'hollow-knight-progresso.json'
@@ -24,5 +25,5 @@ export function useProgress() {
     if (!p || typeof p.done !== 'object') throw new Error('Arquivo inválido')
     setS({ done: p.done, counts: p.counts && typeof p.counts === 'object' ? p.counts : {} })
   }
-  return { done: s.done, counts: s.counts, toggle, setCount, reset, exportJson, importJson }
+  return { done: s.done, counts: s.counts, merge, toggle, setCount, reset, exportJson, importJson }
 }

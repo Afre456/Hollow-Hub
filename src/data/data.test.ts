@@ -60,3 +60,27 @@ describe('completude 112%', () => {
     groups.find(g => g.id === 'charms')!.entries.forEach(en => en.any!.forEach(a => expect(ids.has(a.replace('own:', ''))).toBe(true)))
   })
 })
+
+import { mapSave, CHARM_BY_NUMBER } from '../services/saveMap'
+import { essence as ess } from './collectibles'
+describe('leitura do save', () => {
+  it('converte campos do save em ids do guia', () => {
+    const r = mapSave({ hasDash: true, fireballLevel: 2, gotCharm_1: true, gotCharm_36: true, royalCharmState: 4, maxHealthBase: 6, heartPieces: 2, MPReserveMax: 66, vesselFragments: 1, charmSlots: 6, killedFalseKnight: true, bossDoorStateTier1: { completed: true } })
+    expect(r.done['ab-mothwing'] && r.done['sp-vengeful'] && r.done['sp-shadesoul'] && r.done['own:gathering-swarm'] && r.done['own:void-heart'] && r.done['b-falseknight'] && r.done['pan-master']).toBe(true)
+    expect(r.counts.saveMask).toBe(6); expect(r.counts.saveVessel).toBe(7); expect(r.counts.saveNotches).toBe(3)
+  })
+  it('todo id gerado existe no guia', () => {
+    const known = new Set<string>([...chapters.flatMap(c => c.objectives.map(o => o.id)), ...charms.map(c => 'own:' + c.id), ...bossGroups.flatMap(g => g.bosses.map(b => b.id)), ...abilities.map(a => a.id),
+      ...nailArts.map(a => a.id), ...nailUpgrades.map(a => a.id), ...ess.map(e => e.id), ...groups.flatMap(g => g.entries.flatMap(en => en.any ?? []))])
+    const all: Record<string, unknown> = { hasDash: true, hasWalljump: true, hasSuperDash: true, hasDoubleJump: true, hasAcidArmour: true, hasShadowDash: true, hasDreamNail: true, dreamNailUpgraded: true, hasDreamGate: true, hasKingsBrand: true,
+      hasCyclone: true, hasDashSlash: true, hasUpwardSlash: true, lurienDefeated: true, monomonDefeated: true, hegemolDefeated: true, killedFalseKnight: true, killedHornet: true, hornetOutskirtsDefeated: true, killedMageLord: true,
+      killedInfectedKnight: true, killedBlackKnight: true, killedMegaJellyfish: true, killedTraitorLord: true, killedHollowKnight: true, killedFinalBoss: true, defeatedMantisLords: true, killedDungDefender: true, killedMimicSpider: true,
+      killedMawlek: true, killedHiveKnight: true, killedBigFly: true, collectorDefeated: true, killedGrimm: true, killedNightmareGrimm: true, destroyedNightmareLantern: true, killedFailedChampion: true, killedLostKin: true,
+      killedWhiteDefender: true, killedGreyPrince: true, killedGhostXero: true, killedGhostAladar: true, killedGhostHu: true, killedGhostMarmu: true, killedGhostNoEyes: true, killedGhostGalien: true, killedGhostMarkoth: true,
+      colosseumBronzeCompleted: true, colosseumSilverCompleted: true, colosseumGoldCompleted: true, hasGodfinder: true, fireballLevel: 2, quakeLevel: 2, screamLevel: 2, nailSmithUpgrades: 4, royalCharmState: 4, dreamOrbs: 3000,
+      bossDoorStateTier1: { completed: true }, bossDoorStateTier2: { completed: true }, bossDoorStateTier3: { completed: true }, bossDoorStateTier4: { completed: true }, bossDoorStateTier5: { completed: true } }
+    for (let c = 1; c <= 40; c++) all[`gotCharm_${c}`] = true
+    Object.keys(mapSave(all).done).forEach(id => expect(known.has(id), id).toBe(true))
+    expect(CHARM_BY_NUMBER).toHaveLength(41)
+  })
+})

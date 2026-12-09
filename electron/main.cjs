@@ -3,6 +3,9 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron')
 const fs = require('fs')
 const path = require('path')
 const { pathToFileURL } = require('url')
+const os = require('os')
+// Leitura (somente leitura) dos saves do próprio jogo: user1-4.dat
+const { decode } = require('./save.cjs')
 
 // Só uma janela do app por vez.
 if (!app.requestSingleInstanceLock()) app.quit()
@@ -78,6 +81,36 @@ function createWindow() {
   })
   win.on('app-command', (e, cmd) => { if (cmd === 'browser-backward') goBack() })
 }
+
+// ---------- leitura dos saves do Hollow Knight (somente leitura) ----------
+const cfgFile = () => path.join(app.getPath('userData'), 'save-dir.json')
+const defaultDir = () => process.platform === 'win32' ? path.join(process.env.USERPROFILE || os.homedir(), 'AppData', 'LocalLow', 'Team Cherry', 'Hollow Knight')
+  : process.platform === 'darwin' ? path.join(os.homedir(), 'Library', 'Application Support', 'unity.Team Cherry.Hollow Knight')
+  : path.join(os.homedir(), '.config', 'unity3d', 'Team Cherry', 'Hollow Knight')
+let dir = null, watcher = null
+const getDir = () => { if (dir) return dir; try { dir = JSON.parse(fs.readFileSync(cfgFile(), 'utf8')).dir } catch { /* padrão */ } return (dir = dir || defaultDir()) }
+ipcMain.handle('saves:list', () => {
+  const d = getDir(); const files = []
+  for (let s = 1; s <= 4; s++) { try { files.push({ slot: s, mtime: fs.statSync(path.join(d, `user${s}.dat`)).mtimeMs }) } catch { /* sem save */ } }
+  return { dir: d, exists: fs.existsSync(d), files }
+})
+ipcMain.handle('saves:read', (_e, slot) => {
+  try {
+    const s = Number(slot); if (![1, 2, 3, 4].includes(s)) return { ok: false, error: 'Slot inválido' }
+    const obj = decode(fs.readFileSync(path.join(getDir(), `user${s}.dat`)))
+    return { ok: true, playerData: obj.playerData || obj }
+  } catch (err) { return { ok: false, error: String(err && err.message || err) } }
+})
+ipcMain.handle('saves:choose', async () => {
+  const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Pasta dos saves do Hollow Knight' })
+  if (!r.canceled && r.filePaths[0]) { dir = r.filePaths[0]; try { fs.writeFileSync(cfgFile(), JSON.stringify({ dir })) } catch { /* sem permissão */ } if (watcher) { watcher.close(); watcher = null } }
+  return getDir()
+})
+ipcMain.handle('saves:watch', () => {
+  if (watcher) return true
+  let t = null
+  try { watcher = fs.watch(getDir(), (_ev, name) => { if (name && /^user[1-4]\.dat$/.test(name)) { clearTimeout(t); t = setTimeout(() => win && win.webContents.send('saves:changed'), 800) } }); return true } catch { return false }
+})
 
 // ---------- salvar arquivo (Exportar progresso) com diálogo nativo ----------
 ipcMain.handle('hh:saveFile', async (_e, name, text) => {

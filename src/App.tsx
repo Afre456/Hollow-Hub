@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Download, Upload, RotateCcw, Compass, Gem, Sparkles, Sword, Skull, Map as MapIcon, Wand2, Menu, X, Percent } from 'lucide-react'
+import { Download, Upload, RotateCcw, Compass, Gem, Sparkles, Sword, Skull, Map as MapIcon, Wand2, Menu, X, Percent, Gamepad2 } from 'lucide-react'
 import { chapters } from './data'
 import { useProgress } from './hooks/useProgress'
 import ObjectiveItem from './components/ObjectiveItem'
@@ -10,14 +10,16 @@ import BossList from './components/BossList'
 import MapsView from './components/MapsView'
 import AbilitiesView from './components/AbilitiesView'
 import Completion112 from './components/Completion112'
+import SaveSync from './components/SaveSync'
 const FILTERS = ['todos', 'concluidos', 'pendentes', 'opcionais', 'obrigatorios', 'extras'] as const
 type F = typeof FILTERS[number]
 const NAV = [['mapas', 'Mapa', MapIcon], ['rota', 'Rota principal', Compass], ['completude', 'Rumo ao 112%', Percent], ['colecionaveis', 'Colecionáveis', Gem], ['amuletos', 'Amuletos', Sparkles],
   ['ferrao', 'Ferrão', Sword], ['chefes', 'Chefes', Skull], ['habilidades', 'Habilidades', Wand2]] as const
-type View = typeof NAV[number][0]
+const NAV_ALL = window.electronAPI ? [...NAV, ['jogo', 'Jogo (PC)', Gamepad2] as const] : NAV
+type View = typeof NAV[number][0] | 'jogo'
 const pct = (n: number, t: number) => (t ? Math.round((n / t) * 100) : 0)
 export default function App() {
-  const { done, counts, setCount, toggle, reset, exportJson, importJson } = useProgress()
+  const { done, counts, merge, setCount, toggle, reset, exportJson, importJson } = useProgress()
   const [filter, setFilter] = useState<F>('todos')
   const [view, setView] = useState<View>('mapas')
   const [menu, setMenu] = useState(false)
@@ -47,7 +49,7 @@ export default function App() {
       <header className="fixed top-0 inset-x-0 z-20 h-14 flex items-center gap-3 px-3 bg-void/95 border-b border-line backdrop-blur">
         <button aria-label="Abrir menu" aria-expanded={menu} onClick={() => setMenu(true)} className="p-2 rounded border border-line bg-panel"><Menu size={18} /></button>
         <div className="font-serif text-xl text-ice">Hollow Hub</div>
-        <div className="ml-auto text-xs text-slate-400">{NAV.find(n => n[0] === view)?.[1]} · {pct(count, total)}%</div>
+        <div className="ml-auto text-xs text-slate-400">{NAV_ALL.find(n => n[0] === view)?.[1]} · {pct(count, total)}%</div>
       </header>
       {/* faixa de borda para o gesto de abrir o menu (funciona também sobre o mapa) */}
       <div className="fixed left-0 top-14 bottom-0 w-4 z-30 md:hidden" onTouchStart={start} onTouchEnd={e => end(e, true)} />
@@ -57,7 +59,7 @@ export default function App() {
         <div className="flex items-center justify-between"><span className="font-serif text-xl text-ice">Hollow Hub</span><button aria-label="Fechar menu" onClick={() => setMenu(false)} className="p-1"><X size={18} /></button></div>
         <div className="space-y-1 text-sm"><div className="flex justify-between"><span>Progresso da rota</span><b>{pct(count, total)}%</b></div>
           <div className="h-2 bg-void rounded"><div className="h-2 rounded bg-gold transition-all" style={{ width: `${pct(count, total)}%` }} /></div><div className="text-xs text-slate-400">{count}/{total} objetivos</div></div>
-        <nav className="flex flex-col gap-2">{NAV.map(([k, l, Icon]) => <button key={k} onClick={() => go(k)} className={`px-3 py-2 rounded border text-left inline-flex items-center gap-2 ${view === k ? 'bg-ice text-void border-ice' : 'border-line bg-panel'}`}><Icon size={16} />{l}</button>)}</nav>
+        <nav className="flex flex-col gap-2">{NAV_ALL.map(([k, l, Icon]) => <button key={k} onClick={() => go(k)} className={`px-3 py-2 rounded border text-left inline-flex items-center gap-2 ${view === k ? 'bg-ice text-void border-ice' : 'border-line bg-panel'}`}><Icon size={16} />{l}</button>)}</nav>
         <div className="mt-auto space-y-2 text-xs">
           <button onClick={exportJson} className="w-full px-2 py-2 border border-line rounded inline-flex gap-2 items-center"><Download size={14} />Exportar progresso</button>
           <button onClick={() => file.current?.click()} className="w-full px-2 py-2 border border-line rounded inline-flex gap-2 items-center"><Upload size={14} />Importar progresso</button>
@@ -67,9 +69,10 @@ export default function App() {
       </aside>
       <main className="max-w-5xl mx-auto px-3 pt-16 pb-6 space-y-4">
         {view === 'mapas' && <MapsView done={done} />}
+        {view === 'jogo' && <SaveSync merge={merge} counts={counts} />}
         {view === 'completude' && <Completion112 done={done} counts={counts} toggle={toggle} />}
         {view === 'colecionaveis' && <Collectibles done={done} toggle={toggle} counts={counts} setCount={setCount} />}
-        {view === 'amuletos' && <CharmBuilder done={done} toggle={toggle} />}
+        {view === 'amuletos' && <CharmBuilder done={done} toggle={toggle} counts={counts} />}
         {view === 'ferrao' && <NailAbilities done={done} toggle={toggle} />}
         {view === 'chefes' && <BossList done={done} toggle={toggle} />}
         {view === 'habilidades' && <AbilitiesView done={done} toggle={toggle} />}

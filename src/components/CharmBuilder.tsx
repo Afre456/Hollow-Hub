@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { charms, exclusive, presets } from '../data/charms'
 import WikiLink from './WikiLink'
+import PlaceText from './PlaceText'
 import GameImage from './GameImage'
 import { localImages } from '../services/localImage'
-type P = { done: Record<string, boolean>; toggle: (id: string) => void }
-export default function CharmBuilder({ done, toggle }: P) {
+type P = { done: Record<string, boolean>; toggle: (id: string) => void; counts?: Record<string, number> }
+export default function CharmBuilder({ done, toggle, counts = {} }: P) {
   const [msg, setMsg] = useState('')
-  const cap = 3 + [1, 2, 3, 4, 5, 6, 7, 8].filter(n => done[`notch-${n}`]).length
+  const cap = 3 + Math.max([1, 2, 3, 4, 5, 6, 7, 8].filter(n => done[`notch-${n}`]).length, counts.saveNotches ?? 0)
   const eq = charms.filter(c => done[`eq:${c.id}`]), used = eq.reduce((s, c) => s + c.cost, 0)
   const conflict = (id: string) => exclusive.find(g => g.includes(id))?.find(o => o !== id && done[`eq:${o}`])
   const equip = (id: string) => {
@@ -40,7 +41,7 @@ export default function CharmBuilder({ done, toggle }: P) {
       <div className="text-sm min-w-0 space-y-1 flex-1">
         <div className="font-semibold"><WikiLink link={{ url: c.page, verified: true }}>{c.name}</WikiLink> <span className="text-gold text-xs">· {c.cost} entalhe(s){c.extra ? ' · extra' : ''}</span></div>
         <p>{c.effect}</p>
-        <p className="text-slate-400 text-xs"><b>Local:</b> {c.location}{c.price ? ` · Preço: ${c.price} Geo` : ''} · <b>Requisito:</b> {c.requirement}</p>
+        <p className="text-slate-400 text-xs"><b>Local:</b> <PlaceText text={c.location} />{c.price ? ` · Preço: ${c.price} Geo` : ''} · <b>Requisito:</b> {c.requirement}</p>
         <div className="flex gap-3 text-xs pt-1">
           <label className="flex items-center gap-1"><input type="checkbox" checked={!!done[`own:${c.id}`]} onChange={() => { if (done[`own:${c.id}`] && done[`eq:${c.id}`]) toggle(`eq:${c.id}`); toggle(`own:${c.id}`) }} />Possuo</label>
           <label className="flex items-center gap-1"><input type="checkbox" checked={!!done[`eq:${c.id}`]} onChange={() => equip(c.id)} />Equipado</label></div></div></li>)}</ul></div>
