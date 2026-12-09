@@ -77,11 +77,17 @@ Na aba "Jogo (PC)": lista, por região e sala, os registros de larvas, fragmento
 - **Roda rotativa (celular):** o botão de disco abre um semicírculo na base; arraste para os lados e a roda gira trazendo a opção para o topo, com vibração leve.
 - As animações respeitam a opção "reduzir movimento" do sistema.
 
+## Ícones das abas
+Cada aba tem seu ícone em `public/img/nav/<id>.webp` (mapas, rota, completude, colecionaveis, amuletos, ferrao, chefes, habilidades), usado na lista, nas rodas e no topo. Para trocar um ícone, substitua o arquivo com o mesmo nome (PNG com fundo transparente convertido para WebP, ~160 px). A aba "Jogo (PC)" mantém o ícone de controle.
+
 ## Imagens do app
 - Arquivos: `public/img/NNN.webp` (principal) e `NNNv.webp` (variação opcional), até 512 px.
 - A ligação número → item está em `src/data/imageMap.ts`; a lista com nome, origem na wiki e onde cada imagem é usada está em `docs/lista-imagens.csv`.
 - Para trocar uma imagem, substitua o arquivo com o mesmo número. Para criar uma variação, adicione `NNNv.webp` e inclua o número em `VARIANTS`.
 - O teste `images.test.ts` confere se todo número do mapa tem arquivo.
+
+## Versão 1.6.2
+Ícones próprios nas 8 abas (Mapa, Rota principal, Rumo ao 112%, Colecionáveis, Amuletos, Ferrão, Chefes e Habilidades), em todas as formas de navegação.
 
 ## Versão 1.6.1
 Corrige o erro ao abrir o app no Windows ("Attempted to register a second handler for 'saves:choose'"): havia trechos duplicados no `electron/main.cjs`. O teste `check-main.cjs` agora carrega o `main.cjs` com um Electron de mentira e falha se algo quebrar ao iniciar.

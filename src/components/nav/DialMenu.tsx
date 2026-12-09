@@ -36,10 +36,10 @@ export default function DialMenu({ items, value, onChange, onClose }: { items: N
                 onClick={() => { if (!drag.current?.moved) { const diff = mod(i - active + N / 2, N) - N / 2; set(kRef.current + diff) } }} />
               <g className="nav-anim pointer-events-none" style={{ transformBox: 'fill-box', transformOrigin: 'center', transform: `rotate(${k * step - i * step}deg)` }}>
                 <foreignObject x={CX - 40} y={CY - (RO + RI) / 2 - 30} width="80" height="60"><div className="flex flex-col items-center justify-center h-full" style={{ color: on ? '#07101f' : '#9fb4d0' }}>
-                  <it.Icon size={on ? 26 : 20} /><span className="text-[9px] font-semibold text-center leading-tight mt-0.5">{it.label}</span></div></foreignObject></g></g> })}
+                  <it.Icon size={on ? 32 : 24} /><span className="text-[9px] font-semibold text-center leading-tight mt-0.5">{it.label}</span></div></foreignObject></g></g> })}
         </g>
         <polygon points={`${CX - 9},${CY - RO - 16} ${CX + 9},${CY - RO - 16} ${CX},${CY - RO - 2}`} fill="#c9a961" />
-        <foreignObject x={CX - 90} y={CY - RI + 24} width="180" height="110"><div className="flex flex-col items-center text-center text-ice"><cur.Icon size={34} /><div className="font-serif text-xl leading-tight mt-1">{cur.label}</div>
+        <foreignObject x={CX - 90} y={CY - RI + 24} width="180" height="110"><div className="flex flex-col items-center text-center text-ice"><cur.Icon size={44} /><div className="font-serif text-xl leading-tight mt-1">{cur.label}</div>
           <div className="text-[10px] text-slate-400 mt-1">Arraste para girar · toque fora para fechar</div></div></foreignObject>
       </svg></div></div>
 }

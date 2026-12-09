@@ -42,9 +42,9 @@ export default function RadialMenu({ items, value, onSelect, onClose }: { items:
       </svg>
       {items.map((it, i) => { const [x, y] = pt((RO + RI) / 2, i * step), on = i === hover
         return <div key={it.id} className="nav-anim absolute pointer-events-none flex flex-col items-center gap-1 text-center" style={{ left: `${(x / (C * 2)) * 100}%`, top: `${(y / (C * 2)) * 100}%`, transform: `translate(-50%,-50%) scale(${on ? 1.18 : 1})`, color: on ? '#07101f' : '#9fb4d0', width: '22%' }}>
-          <it.Icon size={on ? 30 : 24} /><span className="text-[11px] sm:text-xs font-semibold leading-tight">{it.label}</span><span className="text-[10px] opacity-60">{i + 1}</span></div> })}
+          <it.Icon size={on ? 38 : 30} /><span className="text-[11px] sm:text-xs font-semibold leading-tight">{it.label}</span><span className="text-[10px] opacity-60">{i + 1}</span></div> })}
       <div className="absolute inset-0 grid place-items-center pointer-events-none"><div className="text-center space-y-1 px-4" style={{ width: `${(RI * 1.5 / (C * 2)) * 100}%` }}>
-        <cur.Icon size={40} className="mx-auto text-ice" /><div className="font-serif text-xl text-ice leading-tight">{cur.label}</div>
+        <cur.Icon size={52} className="mx-auto text-ice" /><div className="font-serif text-xl text-ice leading-tight">{cur.label}</div>
         <div className="text-[11px] text-slate-400">Clique ou Enter · Esc fecha</div></div></div>
     </div></div>
 }

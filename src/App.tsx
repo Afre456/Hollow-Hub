@@ -57,7 +57,7 @@ export default function App() {
         <button aria-label="Abrir abas" aria-expanded={menu} onClick={() => setMenu(true)} className="p-2 rounded border border-line bg-panel"><Menu size={18} /></button>
         <button aria-label="Abrir a roda de seções" title={coarse() ? 'Roda' : 'Roda (Tab)'} onClick={() => setWheel(true)} className="p-2 rounded border border-line bg-panel"><Disc3 size={18} /></button>
         <div className="font-serif text-xl text-ice">Hollow Hub</div>
-        <div className="ml-auto text-xs text-slate-400 inline-flex items-center gap-1">{(() => { const c = NAV_ALL.find(n => n.id === view); return c ? <><c.Icon size={13} />{c.label}</> : null })()} · {pct(count, total)}%</div>
+        <div className="ml-auto text-xs text-slate-400 inline-flex items-center gap-1">{(() => { const c = NAV_ALL.find(n => n.id === view); return c ? <><c.Icon size={20} />{c.label}</> : null })()} · {pct(count, total)}%</div>
       </header>
       {/* faixa de borda para o gesto de abrir o menu (funciona também sobre o mapa) */}
       <div className="fixed left-0 top-14 bottom-0 w-4 z-30 md:hidden" onTouchStart={start} onTouchEnd={e => end(e, true)} />

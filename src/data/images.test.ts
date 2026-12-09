@@ -10,4 +10,8 @@ describe('imagens locais', () => {
     const faltam = [...VARIANTS].filter(n => !existsSync(`public/img/${n}v.webp`))
     expect(faltam).toEqual([])
   })
+  it('toda aba tem ícone em public/img/nav', () => {
+    const abas = ['mapas', 'rota', 'completude', 'colecionaveis', 'amuletos', 'ferrao', 'chefes', 'habilidades']
+    expect(abas.filter(a => !existsSync(`public/img/nav/${a}.webp`))).toEqual([])
+  })
 })

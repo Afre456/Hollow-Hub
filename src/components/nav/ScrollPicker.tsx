@@ -29,6 +29,6 @@ export default function ScrollPicker({ items, value, onChange, onActivate }: { i
           transform: `translate(-50%, ${d * STEP}px) scale(${on ? 1.03 : 1 - a * 0.04})`, opacity: hide ? 0 : 1, pointerEvents: hide ? 'none' : 'auto',
           background: on ? 'linear-gradient(135deg,#bfe3ff,#7fb8ff)' : `hsl(222 ${34 - a * 6}% ${Math.max(7, 27 - a * 7)}%)`, color: on ? '#07101f' : `hsl(215 30% ${Math.max(35, 78 - a * 14)}%)`,
           boxShadow: on ? '0 0 22px rgba(127,184,255,.45)' : 'none', border: on ? '1px solid #dff0ff' : '1px solid rgba(255,255,255,.04)', zIndex: 10 - a }}>
-        <it.Icon size={on ? 20 : 17} /><span className="truncate">{it.label}</span></button> })}
+        <it.Icon size={on ? 28 : 22} /><span className="truncate">{it.label}</span></button> })}
   </div>
 }

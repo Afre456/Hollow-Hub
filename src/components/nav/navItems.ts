@@ -1,8 +1,11 @@
-import { Map as MapIcon, Compass, Percent, Gem, Sparkles, Sword, Skull, Wand2, Gamepad2, type LucideIcon } from 'lucide-react'
+import { Gamepad2 } from 'lucide-react'
+import type { ComponentType } from 'react'
+import { imgIcon, type IconProps } from './NavIcon'
 export type View = 'mapas' | 'rota' | 'completude' | 'colecionaveis' | 'amuletos' | 'ferrao' | 'chefes' | 'habilidades' | 'jogo'
-export interface NavItem { id: View; label: string; Icon: LucideIcon }
+export interface NavItem { id: View; label: string; Icon: ComponentType<IconProps> }
+// Ícones: imagens em public/img/nav (um arquivo por aba, mesmo nome do id). "Jogo (PC)" mantém o ícone de controle.
 const ALL: NavItem[] = [
- { id: 'mapas', label: 'Mapa', Icon: MapIcon }, { id: 'rota', label: 'Rota principal', Icon: Compass }, { id: 'completude', label: 'Rumo ao 112%', Icon: Percent },
- { id: 'colecionaveis', label: 'Colecionáveis', Icon: Gem }, { id: 'amuletos', label: 'Amuletos', Icon: Sparkles }, { id: 'ferrao', label: 'Ferrão', Icon: Sword },
- { id: 'chefes', label: 'Chefes', Icon: Skull }, { id: 'habilidades', label: 'Habilidades', Icon: Wand2 }, { id: 'jogo', label: 'Jogo (PC)', Icon: Gamepad2 }]
+ { id: 'mapas', label: 'Mapa', Icon: imgIcon('mapas') }, { id: 'rota', label: 'Rota principal', Icon: imgIcon('rota') }, { id: 'completude', label: 'Rumo ao 112%', Icon: imgIcon('completude') },
+ { id: 'colecionaveis', label: 'Colecionáveis', Icon: imgIcon('colecionaveis') }, { id: 'amuletos', label: 'Amuletos', Icon: imgIcon('amuletos') }, { id: 'ferrao', label: 'Ferrão', Icon: imgIcon('ferrao') },
+ { id: 'chefes', label: 'Chefes', Icon: imgIcon('chefes') }, { id: 'habilidades', label: 'Habilidades', Icon: imgIcon('habilidades') }, { id: 'jogo', label: 'Jogo (PC)', Icon: Gamepad2 }]
 export const navItems = (pc: boolean) => ALL.filter(i => i.id !== 'jogo' || pc)
