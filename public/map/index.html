@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name="google" content="notranslate"><meta name="theme-color" content="#49423E">
+<title>Hollow Knight Interactive Map</title>
+<link rel="icon" href="assets/favicon@328f400685bfc5b7616d.ico">
+<style>.miscGame-title{display:none}</style>
+<script src="tiles/manifest-main.js"></script><script src="tiles/manifest-n3.js"></script><script src="tiles/manifest-n2a.js"></script><script src="tiles/manifest-n2b.js"></script><script src="tiles/manifest-n1a.js"></script><script src="tiles/manifest-n1b.js"></script>
+<script>
+/* Ponte do Hollow Hub (não faz parte do site original):
+   1) tiles do mapa que vieram junto no app (listados em tiles/manifest-*.js) são usados direto da pasta tiles/; o resto vem da internet;
+   2) o app envia o save (postMessage {type:'hk-save', buffer}) e a ponte entrega ao mapa como se o usuário tivesse escolhido o arquivo. */
+(function () {
+  var LOCAL = function (k) { return window.HK_TILES && window.HK_TILES[k] }
+  var d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
+  if (d && d.set) Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: d.enumerable, get: d.get, set: function (v) {
+    var m = typeof v === 'string' && /scripterswarmap\.b-cdn\.net\/(hk_v5|hk_sketch_v3)\/(\d+_\d+_\d+)\.webp/.exec(v)
+    var k = m && (m[1] === 'hk_v5' ? '' : 'sk_') + m[2]
+    d.set.call(this, k && LOCAL(k) ? new URL('tiles/' + k + '.webp', document.baseURI).href : v) } })
+  var pending = null
+  function status(t, err) { try { parent.postMessage({ type: 'hk-map-status', text: t, error: !!err }, '*') } catch (e) {} }
+  function deliver(buf, tries) {
+    var inp = document.querySelector('input[type=file]')
+    if (!inp) { if ((tries || 0) < 80) return setTimeout(function () { deliver(buf, (tries || 0) + 1) }, 250); status('O mapa ainda não carregou o campo de save.', true); return }
+    try {
+      var dt = new DataTransfer(); dt.items.add(new File([buf], 'user.dat'))
+      inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }))
+      setTimeout(function () { status('Save enviado ao mapa às ' + new Date().toLocaleTimeString()) }, 600)
+    } catch (e) { status('Falha ao enviar o save ao mapa: ' + e.message, true) }
+  }
+  window.addEventListener('message', function (ev) { var m = ev.data; if (m && m.type === 'hk-save' && m.buffer) deliver(m.buffer) })
+  window.addEventListener('load', function () { try { parent.postMessage({ type: 'hk-map-ready' }, '*') } catch (e) {} })
+})()
+</script>
+<script defer src="hkMap.js"></script><link href="hkMap.css" rel="stylesheet"></head>
+<body><div id="myMap" style="z-index:0;background-color:black;"></div></body></html>

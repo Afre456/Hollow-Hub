@@ -62,6 +62,20 @@ O progresso fica salvo em cada aparelho; use Exportar/Importar JSON para levar d
 ## Atualizar pelo celular (um arquivo só)
 Envie o zip de atualização para a **raiz** do repositório (Add file → Upload files) com qualquer nome que contenha `atualizacao`. O fluxo extrai o zip por cima do projeto, apaga o zip, faz o commit e gera o release com o `.exe` e o `.apk`. Arquivos dentro de `.github/` não são aplicados por esse método (o GitHub não permite); se uma atualização mudar o fluxo, edite `release.yml` direto no site.
 
+## Atualizações grandes em partes (celular)
+O navegador do GitHub aceita no máximo 25 MB por arquivo, então atualizações grandes vêm em vários zips (`atualizacao-...-N-de-M.zip`, cada um com um `.parte.json`). Envie todos para a raiz do repositório, juntos ou aos poucos, em qualquer ordem.
+- A cada parte aplicada aparece em **Releases** um pré-lançamento (**pré-map1**, **pré-map2**...) com as partes recebidas e as que faltam. Nessa fase **não** se gera `.exe` nem `.apk`.
+- Quando a última parte chega, os pré-lançamentos são apagados e o fluxo volta ao normal: gera o `.exe` e o `.apk` num único release.
+- O andamento fica em `.partes/` (apagado ao concluir). Para isso funcionar, o `.github/workflows/release.yml` precisa ser a versão que reconhece partes.
+
+## Mapa interativo offline (v1.9)
+A aba **Mapa** roda o mapa interativo dentro do app, a partir de arquivos locais em `public/map` (sem depender do site e sem enviar nada para a internet). Nada é carregado de fora a menos que falte um pedaço da imagem do mapa.
+- **Ligado ao save (PC):** o app lê o seu save sozinho e marca no mapa cada item no lugar onde fica (larvas, máscaras, receptáculos, entalhes, amuletos, poderes, chefes, mapas, bancos, atalhos, caixas de geo...). O mapa atualiza quando o jogo salva ("Monitorar" na aba Jogo (PC)) ou pelo botão "Atualizar do save".
+- **Imagens do mapa:** `public/map/tiles` traz 1009 pedaços (os níveis de zoom mais usados); os demais vêm da internet na primeira vez e ficam guardados no PC. Em Mapa → "Mapa offline" dá para baixar o essencial (~270) ou o completo (~3000, pode passar de 200 MB).
+- **No celular (APK):** o jogo não deixa o app ler o save; use o botão de disquete do próprio mapa e escolha o `user1.dat`.
+- **Arquivos:** `electron/tiles.cjs` (download e cache dos pedaços), `electron/map-tiles.json` (lista de todos os pedaços), `public/map/index.html` (ponte do Hollow Hub: entrega o save ao mapa e usa os pedaços locais).
+- **Origem e uso:** mapa e ícones do Scripter's War (RainingChain), imagem de Nook. Uso pessoal: mantenha o repositório privado e não distribua os executáveis.
+
 ## Conexão com o jogo (versão PC)
 Na versão Windows aparece a aba **Jogo (PC)**. O app lê, sem nunca alterar, os saves `user1–4.dat` (e `user#.modded.json`, de saves com a Modding API) em `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight\` (dá para escolher outra pasta) e detecta sozinho a pasta de instalação (Steam ou GOG, ou escolha manual), mostrando se há Modding API e quais mods. Itens só são marcados no guia, nunca desmarcados. "Monitorar automaticamente" atualiza sempre que o jogo salva (por exemplo, ao sentar num banco).
 - **Relatório por seção:** larvas (46 locais), fragmentos de máscara e de receptáculo, entalhes, minério, diários, selos, ídolos, ovos arcanos e rançosos, mapas, marcadores, 40 amuletos, habilidades e poderes, e passagens e chaves. Cada item mostra a sala e a região; o filtro "só o que falta" lista o que ainda não foi pego.
@@ -93,6 +107,9 @@ Cada aba tem seu ícone em `public/img/nav/<id>.webp` (mapas, rota, completude, 
 - A ligação número → item está em `src/data/imageMap.ts`; a lista com nome, origem na wiki e onde cada imagem é usada está em `docs/lista-imagens.csv`.
 - Para trocar uma imagem, substitua o arquivo com o mesmo número. Para criar uma variação, adicione `NNNv.webp` e inclua o número em `VARIANTS`.
 - O teste `images.test.ts` confere se todo número do mapa tem arquivo.
+
+## Versão 1.9.0
+Mapa interativo offline dentro do app, ligado ao save (marca no mapa o que você pegou), com 1009 pedaços de imagem embutidos, download opcional do restante e cache no PC.
 
 ## Versão 1.8.0
 Vínculo completo com o save e a pasta do jogo: relatório por seção com sala e região de cada item, filtro "só o que falta", detecção da instalação (Steam/GOG), Modding API e mods, e leitura de saves `user#.modded.json`.

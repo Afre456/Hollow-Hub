@@ -1,11 +1,12 @@
 'use strict'
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, dialog, shell, session, net } = require('electron')
 const fs = require('fs')
 const path = require('path')
 const { pathToFileURL } = require('url')
 const os = require('os')
 // Leitura (somente leitura) dos saves do próprio jogo: user1-4.dat
-const { decode } = require('./save.cjs')
+const { decode, encode } = require('./save.cjs')
+const tiles = require('./tiles.cjs')
 
 // Só uma janela do app por vez.
 if (!app.requestSingleInstanceLock()) app.quit()
@@ -151,6 +152,54 @@ ipcMain.handle('game:choose', async () => {
   try { fs.writeFileSync(gameCfg(), JSON.stringify({ dir: r.filePaths[0] })) } catch { /* sem permissão */ }
   return gameInfo(r.filePaths[0])
 })
+
+// ---------- save cru para o mapa interativo (o mapa lê o formato original do jogo) ----------
+ipcMain.handle('saves:raw', (_e, slot) => {
+  const s = Number(slot)
+  if (!(s >= 1 && s <= 4)) return { ok: false, error: 'slot inválido' }
+  try {
+    const f = slotFile(getDir(), s); if (!f) return { ok: false, error: `Não encontrei o save ${s} em ${getDir()}` }
+    const raw = fs.readFileSync(f)
+    return { ok: true, buffer: f.endsWith('.json') ? encode(JSON.parse(raw.toString('utf8'))) : raw }
+  } catch (e) { return { ok: false, error: e.message } }
+})
+
+// ---------- mapa offline: tiles do mapa (bundled -> cache -> internet, e guarda no cache o que baixar) ----------
+const TILE_HOST = 'scripterswarmap.b-cdn.net'
+const tileDir = () => path.join(app.getPath('userData'), 'maptiles')
+const bundledTileDir = () => path.join(__dirname, '..', 'dist', 'map', 'tiles')
+const ALL_TILES = (() => { try { return require('./map-tiles.json') } catch { return [] } })()
+function registerTileHandler() {
+  const ses = session && session.defaultSession
+  if (!ses || !ses.protocol || !net || typeof ses.protocol.handle !== 'function') return
+  ses.protocol.handle('https', async req => {
+    try {
+      const u = new URL(req.url)
+      const mm = u.hostname === TILE_HOST && /^\/(hk_v5|hk_sketch_v3)\/(\d+_\d+_\d+)\.webp$/.exec(u.pathname)
+      const m = mm && [mm[0], (mm[1] === 'hk_v5' ? '' : 'sk_') + mm[2]]
+      if (m) {
+        for (const d of [tileDir(), bundledTileDir()]) {
+          try { return new Response(fs.readFileSync(path.join(d, m[1] + '.webp')), { headers: { 'content-type': 'image/webp', 'access-control-allow-origin': '*' } }) } catch { /* não tem aqui */ }
+        }
+        const r = await net.fetch(req.url, { bypassCustomProtocolHandlers: true })
+        if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); try { fs.mkdirSync(tileDir(), { recursive: true }); fs.writeFileSync(path.join(tileDir(), m[1] + '.webp'), b) } catch { /* sem cache */ } return new Response(b, { status: 200, headers: { 'content-type': 'image/webp', 'access-control-allow-origin': '*' } }) }
+        return r
+      }
+    } catch { /* cai no repasse normal */ }
+    return net.fetch(req, { bypassCustomProtocolHandlers: true })
+  })
+}
+let tileJob = null
+ipcMain.handle('map:status', () => ({ dir: tileDir(), cached: tiles.countCached(tileDir(), bundledTileDir()), total: ALL_TILES.length, running: !!tileJob }))
+ipcMain.handle('map:download', async (e, minLevel) => {
+  if (tileJob) return { ok: false, error: 'Já existe um download em andamento.' }
+  const names = tiles.pick(ALL_TILES, Number(minLevel) || 3); tileJob = { cancel: false }
+  try {
+    const r = await tiles.download({ names, dir: tileDir(), skipDirs: [bundledTileDir()], concurrency: 6, isCancelled: () => tileJob.cancel, onProgress: p => { try { e.sender.send('map:progress', p) } catch { /* janela fechada */ } } })
+    return { ok: r.failed.length === 0 && !r.cancelled, ...r, failed: r.failed.length }
+  } catch (err) { return { ok: false, error: err.message } } finally { tileJob = null }
+})
+ipcMain.handle('map:cancel', () => { if (tileJob) tileJob.cancel = true; return true })
 // ---------- salvar arquivo (Exportar progresso) com diálogo nativo ----------
 ipcMain.handle('hh:saveFile', async (_e, name, text) => {
   if (typeof name !== 'string' || typeof text !== 'string' || text.length > 5 * 1024 * 1024) return false
@@ -164,6 +213,6 @@ ipcMain.handle('hh:saveFile', async (_e, name, text) => {
 })
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } })
-app.whenReady().then(createWindow)
+app.whenReady().then(() => { registerTileHandler(); createWindow() })
 app.on('activate', () => { if (!win) createWindow() })
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
