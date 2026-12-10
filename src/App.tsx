@@ -10,7 +10,7 @@ import BossList from './components/BossList'
 import MapsView from './components/MapsView'
 import AbilitiesView from './components/AbilitiesView'
 import Completion112 from './components/Completion112'
-import SaveSync from './components/SaveSync'
+import GameLink from './components/GameLink'
 import ScrollPicker from './components/nav/ScrollPicker'
 import RadialMenu from './components/nav/RadialMenu'
 import DialMenu from './components/nav/DialMenu'
@@ -110,7 +110,7 @@ export default function App() {
       </aside>
       <main key={view} className="view-in relative z-10 max-w-5xl mx-auto px-3 pt-16 pb-6 space-y-4">
         {view === 'mapas' && <MapsView done={done} />}
-        {view === 'jogo' && <SaveSync merge={merge} counts={counts} />}
+        {view === 'jogo' && <GameLink merge={merge} counts={counts} />}
         {view === 'completude' && <Completion112 done={done} counts={counts} toggle={toggle} />}
         {view === 'colecionaveis' && <Collectibles done={done} toggle={toggle} counts={counts} setCount={setCount} />}
         {view === 'amuletos' && <CharmBuilder done={done} toggle={toggle} counts={counts} />}

@@ -2,7 +2,7 @@
   "name": "hollow-hub",
   "productName": "Hollow Hub",
   "private": true,
-  "version": "1.9.0",
+  "version": "1.10.0",
   "type": "module",
   "description": "Hollow Hub — guia interativo de Hollow Knight até a Radiância",
   "author": "Hollow Hub",
@@ -12,7 +12,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run && node electron/check-save.cjs && node electron/check-main.cjs && node electron/check-tiles.cjs",
+    "test": "vitest run && node electron/check-save.cjs && node electron/check-main.cjs && node electron/check-link.cjs && node electron/check-tiles.cjs",
     "start": "npm run build && electron .",
     "dist": "npm run build && electron-builder --win --publish never",
     "dist:win": "npm run build && electron-builder --win --publish never",
@@ -20,11 +20,14 @@
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
+    "jsqr": "^1.4.0",
     "lucide-react": "^0.383.0",
+    "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",

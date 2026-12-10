@@ -121,6 +121,24 @@ ipcMain.handle('saves:watch', () => {
   try { watcher = fs.watch(getDir(), (_ev, name) => { if (name && /^user[1-4](\.dat|\.modded\.json)$/.test(name)) { clearTimeout(t); t = setTimeout(() => win && win.webContents.send('saves:changed'), 800) } }); return true } catch { return false }
 })
 
+// ---------- vinculação com o celular pela rede local (ver electron/link.cjs) ----------
+const { createLink } = require('./link.cjs')
+const linkSaves = {
+  list: () => { const d = getDir(); const files = []
+    for (let s = 1; s <= 4; s++) { const f = slotFile(d, s); if (f) { try { files.push({ slot: s, mtime: fs.statSync(f).mtimeMs }) } catch { /* sem save */ } } }
+    return { exists: fs.existsSync(d), files } },
+  read: slot => { try { const f = slotFile(getDir(), slot); if (!f) return { ok: false, error: 'Save ' + slot + ' não encontrado no PC' }
+    const obj = decode(fs.readFileSync(f)); return { ok: true, playerData: obj.playerData || obj, sceneData: obj.sceneData || null } } catch (e) { return { ok: false, error: String(e && e.message || e) } } },
+  raw: slot => { try { const f = slotFile(getDir(), slot); if (!f) return { ok: false, error: 'Save ' + slot + ' não encontrado no PC' }
+    const raw = fs.readFileSync(f); return { ok: true, buffer: f.endsWith('.json') ? encode(JSON.parse(raw.toString('utf8'))) : raw } } catch (e) { return { ok: false, error: String(e && e.message || e) } } },
+}
+const link = createLink({ storeFile: path.join(app.getPath('userData'), 'link.json'), saves: linkSaves, version: app.getVersion(), pcName: () => os.hostname() })
+ipcMain.handle('link:status', () => link.status())
+ipcMain.handle('link:enable', async (_e, on) => { try { if (on) await link.start(); else link.stop(); return { ok: true, ...link.status() } } catch (e) { return { ok: false, error: String(e && e.message || e), ...link.status() } } })
+ipcMain.handle('link:newpin', () => { link.newPin(); return link.status() })
+ipcMain.handle('link:revoke', (_e, id) => { link.revoke(String(id)); return link.status() })
+app.on('will-quit', () => link.shutdown())
+
 // ---------- pasta do jogo (Steam/GOG): detecta instalação, Modding API e mods ----------
 const gameCfg = () => path.join(app.getPath('userData'), 'game-dir.json')
 const isGame = d => { try { return !!d && (fs.existsSync(path.join(d, 'hollow_knight_Data')) || fs.existsSync(path.join(d, 'Hollow Knight.app')) || fs.existsSync(path.join(d, 'hollow_knight.exe'))) } catch { return false } }
@@ -213,6 +231,6 @@ ipcMain.handle('hh:saveFile', async (_e, name, text) => {
 })
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } })
-app.whenReady().then(() => { registerTileHandler(); createWindow() })
+app.whenReady().then(() => { registerTileHandler(); createWindow(); if (link.isEnabled()) link.start().catch(() => { /* porta ocupada: o usuário liga de novo */ }) })
 app.on('activate', () => { if (!win) createWindow() })
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })

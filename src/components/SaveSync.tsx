@@ -3,9 +3,10 @@ import { FolderOpen, RefreshCw, Download, Gamepad2 } from 'lucide-react'
 import { mapSave } from '../services/saveMap'
 import { buildReport, type Report } from '../services/saveReport'
 import type { SaveFile, SaveRead, GameInfo } from '../electron'
+import { useSavesApi } from '../services/savesApi'
 type P = { merge: (d: Record<string, boolean>, c: Record<string, number>) => void; counts: Record<string, number> }
 export default function SaveSync({ merge, counts }: P) {
-  const api = window.electronAPI?.saves, game = window.electronAPI?.game
+  const api = useSavesApi(), game = window.electronAPI?.game, local = !!window.electronAPI?.saves
   const [dir, setDir] = useState(''); const [files, setFiles] = useState<SaveFile[]>([]); const [exists, setExists] = useState(true)
   const [slot, setSlot] = useState<number>(() => Number(localStorage.getItem('hk-save-slot')) || 1)
   const [auto, setAuto] = useState(() => localStorage.getItem('hk-save-auto') === '1')
@@ -26,7 +27,7 @@ export default function SaveSync({ merge, counts }: P) {
   useEffect(() => { localStorage.setItem('hk-save-slot', String(slot)) }, [slot])
   useEffect(() => { localStorage.setItem('hk-save-auto', auto ? '1' : '0'); if (auto && api) { api.watch(() => { void sync() }); void sync() } }, [auto, api, sync])
   const sec = useMemo(() => rep?.sections.find(s => s.id === tab), [rep, tab])
-  if (!api) return <p className="text-sm text-slate-400">A conexão com o save só existe na versão para PC (Windows).</p>
+  if (!api) return <p className="text-sm text-slate-400">Vincule o celular a um PC (acima) ou use a versão para PC para ler o save.</p>
   const dl = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(raw, null, 1)], { type: 'application/json' })); a.download = `hollow-knight-save${slot}-diagnostico.json`; a.click() }
   const rows = (sec?.entries ?? []).filter(e => (!onlyMissing || !e.got) && (!q || (e.name + e.region + (e.scene ?? '')).toLowerCase().includes(q.toLowerCase())))
   const byRegion = rows.reduce<Record<string, typeof rows>>((m, r) => { (m[r.region || 'Geral'] ??= []).push(r); return m }, {})
@@ -41,9 +42,9 @@ export default function SaveSync({ merge, counts }: P) {
         return <button key={s} disabled={!f} onClick={() => setSlot(s)} className={`px-3 py-1 rounded border text-xs ${slot === s ? 'bg-ice text-void border-ice' : 'border-line'} ${!f ? 'opacity-40' : ''}`}>Save {s}{f ? ` · ${new Date(f.mtime).toLocaleDateString()}` : ' (vazio)'}</button> })}</div>
       <div className="flex flex-wrap gap-2 text-xs">
         <button onClick={() => void sync()} className={btn + ' border-ice/60 text-ice'}><RefreshCw size={12} />Sincronizar agora</button>
-        <button onClick={() => void api.choose().then(() => refresh())} className={btn}><FolderOpen size={12} />Pasta dos saves</button>
+        {local && <button onClick={() => void api.choose().then(() => refresh())} className={btn}><FolderOpen size={12} />Pasta dos saves</button>}
         {game && <button onClick={() => void game.choose().then(r => { if (r) { setGi(r); void refresh() } })} className={btn}><Gamepad2 size={12} />Pasta do jogo</button>}
-        <button onClick={() => void pick()} className={btn}><FolderOpen size={12} />Abrir outro arquivo…</button>
+        {local && <button onClick={() => void pick()} className={btn}><FolderOpen size={12} />Abrir outro arquivo…</button>}
         {raw != null && <button onClick={dl} className={btn}><Download size={12} />Diagnóstico (JSON)</button>}</div>
       <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} />Monitorar automaticamente (atualiza quando o jogo salva, ex.: ao sentar num banco)</label>
       {msg && <p className="text-xs text-gold">{msg}</p>}

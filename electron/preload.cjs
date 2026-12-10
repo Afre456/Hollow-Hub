@@ -14,3 +14,6 @@ contextBridge.exposeInMainWorld('electronAPI', { saves: {
   watch: cb => { void ipcRenderer.invoke('saves:watch'); ipcRenderer.on('saves:changed', () => cb()) } },
   map: { status: () => ipcRenderer.invoke('map:status'), download: lv => ipcRenderer.invoke('map:download', lv), cancel: () => ipcRenderer.invoke('map:cancel'), onProgress: cb => { const h = (_e, p) => cb(p); ipcRenderer.on('map:progress', h); return () => ipcRenderer.removeListener('map:progress', h) } },
   game: { detect: () => ipcRenderer.invoke('game:detect'), choose: () => ipcRenderer.invoke('game:choose') } })
+
+// Vinculação com o celular (aba Jogo (PC) → "Vincular celular").
+contextBridge.exposeInMainWorld('hhLink', { status: () => ipcRenderer.invoke('link:status'), enable: on => ipcRenderer.invoke('link:enable', !!on), newPin: () => ipcRenderer.invoke('link:newpin'), revoke: id => ipcRenderer.invoke('link:revoke', id) })

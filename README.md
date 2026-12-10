@@ -62,6 +62,14 @@ O progresso fica salvo em cada aparelho; use Exportar/Importar JSON para levar d
 ## Atualizar pelo celular (um arquivo só)
 Envie o zip de atualização para a **raiz** do repositório (Add file → Upload files) com qualquer nome que contenha `atualizacao`. O fluxo extrai o zip por cima do projeto, apaga o zip, faz o commit e gera o release com o `.exe` e o `.apk`. Arquivos dentro de `.github/` não são aplicados por esse método (o GitHub não permite); se uma atualização mudar o fluxo, edite `release.yml` direto no site.
 
+## Vinculação PC ↔ celular (v1.10)
+Para ver no celular as informações do save que está no PC (relatório de itens e mapa marcado), o celular se vincula ao PC pela rede local (mesmo Wi-Fi). Não usa internet nem servidor de terceiros.
+- **No PC:** aba **Jogo (PC)** → **Vincular celular** → ligue o interruptor. Aparecem um **QR** e uma **chave numérica de 19 dígitos** (endereço do PC + código de 6 dígitos), válidos por 10 minutos ou até vincular um aparelho. Se o Windows perguntar sobre o Firewall, permita em redes privadas. Se o PC tiver mais de uma rede, escolha a do Wi-Fi na lista.
+- **No celular:** aba **Jogo (PC)** → **Ler QR do PC** (pede a câmera só para isso) ou digite a chave → **Vincular**. Depois, "Sincronizar agora" e "Monitorar automaticamente" funcionam como no PC (consulta a cada 12 s), e a aba **Mapa** passa a marcar o que você pegou usando o save do PC.
+- **Segurança:** o servidor só roda enquanto estiver ligado e o app aberto no PC; só aceita endereços da rede local; o código erra no máximo 5 vezes; cada celular recebe uma chave própria (o PC guarda só o hash) que pode ser revogada em "Celulares vinculados" ou pelo próprio celular ("Desvincular"). A conexão é HTTP simples na rede doméstica: o conteúdo é só o seu progresso de jogo, mas não use em Wi-Fi público.
+- **Limites:** os dois aparelhos precisam estar na mesma rede (Wi-Fi de visitantes ou "isolamento de clientes" bloqueiam); o PC precisa estar ligado com o Hollow Hub aberto. O celular só lê, nunca altera o save.
+- **Arquivos:** `electron/link.cjs` (servidor do PC), `src/services/link.ts` e `linkKey.ts` (celular, chave e QR), `src/components/PairHost.tsx`, `PhoneLink.tsx`, `QrScanner.tsx` e `GameLink.tsx`. No Android, o `projeto.sh` libera a câmera (só para o próprio app), o acesso HTTP à rede local e o tráfego misto no WebView.
+
 ## Atualizações grandes em partes (celular)
 O navegador do GitHub aceita no máximo 25 MB por arquivo, então atualizações grandes vêm em vários zips (`atualizacao-...-N-de-M.zip`, cada um com um `.parte.json`). Envie todos para a raiz do repositório, juntos ou aos poucos, em qualquer ordem.
 - A cada parte aplicada aparece em **Releases** um pré-lançamento (**pré-map1**, **pré-map2**...) com as partes recebidas e as que faltam. Nessa fase **não** se gera `.exe` nem `.apk`.
@@ -107,6 +115,9 @@ Cada aba tem seu ícone em `public/img/nav/<id>.webp` (mapas, rota, completude, 
 - A ligação número → item está em `src/data/imageMap.ts`; a lista com nome, origem na wiki e onde cada imagem é usada está em `docs/lista-imagens.csv`.
 - Para trocar uma imagem, substitua o arquivo com o mesmo número. Para criar uma variação, adicione `NNNv.webp` e inclua o número em `VARIANTS`.
 - O teste `images.test.ts` confere se todo número do mapa tem arquivo.
+
+## Versão 1.10.0
+Vinculação PC ↔ celular por QR ou chave numérica (rede local): o celular lê o save do PC, mostra o relatório de itens e marca o mapa. Aba "Jogo (PC)" agora existe também no celular.
 
 ## Versão 1.9.0
 Mapa interativo offline dentro do app, ligado ao save (marca no mapa o que você pegou), com 1009 pedaços de imagem embutidos, download opcional do restante e cache no PC.

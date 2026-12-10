@@ -78,7 +78,9 @@ cat > $A/app/src/main/AndroidManifest.xml <<'EOF_FILE'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <application android:label="Hollow Hub" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Black.NoTitleBar" android:usesCleartextTraffic="false">
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <application android:label="Hollow Hub" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Black.NoTitleBar" android:usesCleartextTraffic="true">
         <activity android:name=".MainActivity" android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
             android:launchMode="singleTask"
@@ -95,18 +97,22 @@ EOF_FILE
 cat > $A/app/src/main/java/com/hollowhub/app/MainActivity.kt <<'EOF_FILE'
 package com.hollowhub.app
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
+import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -116,6 +122,7 @@ class MainActivity : Activity() {
     lateinit var web: WebView
     var chooser: ValueCallback<Array<Uri>>? = null
     var pendingSave: String? = null
+    var pendingPerm: PermissionRequest? = null
 
     companion object {
         // O app web é servido de dentro do APK por este endereço https "virtual".
@@ -137,6 +144,8 @@ class MainActivity : Activity() {
         s.domStorageEnabled = true
         s.allowFileAccess = false
         s.allowContentAccess = false
+        // Vinculação com o PC: o app (https virtual) fala com o PC por http na rede local; os dados do save não são sensíveis e o PC exige chave.
+        s.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         web.addJavascriptInterface(Bridge(), "HollowNative")
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
@@ -172,6 +181,23 @@ class MainActivity : Activity() {
                     .setNegativeButton("Cancelar") { _, _ -> r.cancel() }
                     .setOnCancelListener { r.cancel() }.show()
                 return true
+            }
+
+            // Câmera (só para ler o QR de vinculação): pede a permissão do Android na hora e só libera para o próprio app.
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    if (request.origin.host != HOST || !request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
+                        request.deny()
+                        return@runOnUiThread
+                    }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+                    } else {
+                        pendingPerm?.deny()
+                        pendingPerm = request
+                        requestPermissions(arrayOf(Manifest.permission.CAMERA), 7)
+                    }
+                }
             }
 
             override fun onShowFileChooser(w: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
@@ -225,6 +251,15 @@ class MainActivity : Activity() {
     }
 
     @Suppress("DEPRECATION")
+    override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, res: IntArray) {
+        super.onRequestPermissionsResult(code, perms, res)
+        if (code != 7) return
+        val r = pendingPerm
+        pendingPerm = null
+        if (r == null) return
+        if (res.isNotEmpty() && res[0] == PackageManager.PERMISSION_GRANTED) r.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) else r.deny()
+    }
+
     override fun onBackPressed() {
         // O app web registra window.onBack (ex.: fecha a imagem ampliada). Se não tratou, sai.
         web.evaluateJavascript("(window.onBack?window.onBack():false)") { r ->

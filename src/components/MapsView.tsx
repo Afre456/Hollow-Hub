@@ -4,6 +4,7 @@ import { chapters } from '../data'
 import WikiLink from './WikiLink'
 import GameImage from './GameImage'
 import { localImages } from '../services/localImage'
+import { useSavesApi } from '../services/savesApi'
 type P = { done: Record<string, boolean> }
 const W = 'https://hollowknight.wiki/w/'
 const MAP = 'https://scripterswar.com/hollowknight/map'
@@ -17,7 +18,7 @@ const regions: [string, string, string][] = [
 export default function MapsView({ done }: P) {
   const box = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null), ready = useRef(false)
   const all = chapters.flatMap(c => c.objectives)
-  const saves = window.electronAPI?.saves, tiles = window.electronAPI?.map
+  const saves = useSavesApi(), tiles = window.electronAPI?.map
   const [msg, setMsg] = useState(''), [err, setErr] = useState(false)
   const [tl, setTl] = useState<{ cached: number; total: number } | null>(null), [prog, setProg] = useState<{ done: number; total: number } | null>(null)
   const send = useCallback(async () => {
@@ -48,7 +49,7 @@ export default function MapsView({ done }: P) {
       <a href={MAP} target="_blank" rel="noopener noreferrer" className="text-ice inline-flex items-center gap-1">Mapa original (online) <ExternalLink size={12} /></a>
       {msg && <span className={err ? 'text-amber-300' : 'text-gold'}>{msg}</span>}
     </div>
-    <p className="text-xs text-slate-500">{saves?.raw ? 'O mapa lê o seu save sozinho: o que você pegou aparece marcado no lugar onde fica no mapa, e atualiza quando o jogo salva (ative "Monitorar" na aba Jogo (PC) ou use o botão acima).' : 'Sem o app de PC o save não é lido sozinho: use o botão de disquete do próprio mapa ("Load save file") e escolha o user1.dat.'} Mapa do Scripter's War (Samuel Magnan / RainingChain), imagem do mapa por Nook. O progresso marcado no mapa fica só neste app.</p>
+    <p className="text-xs text-slate-500">{saves?.raw ? 'O mapa lê o seu save sozinho: o que você pegou aparece marcado no lugar onde fica no mapa, e atualiza quando o jogo salva (ative "Monitorar" na aba Jogo (PC) ou use o botão acima).' : 'Para o mapa ler o save sozinho, vincule este celular ao PC na aba Jogo (PC). Sem isso, use o botão de disquete do próprio mapa ("Load save file") e escolha o user1.dat.'} Mapa do Scripter's War (Samuel Magnan / RainingChain), imagem do mapa por Nook. O progresso marcado no mapa fica só neste app.</p>
     {tiles && <div className="p-3 rounded border border-line bg-panel text-xs space-y-2">
       <div className="text-slate-300">Mapa offline: {tl ? `${tl.cached} de ${tl.total} pedaços da imagem guardados no PC` : '…'}. Sem eles, o mapa baixa cada pedaço da internet na primeira vez que você olha aquela região (e guarda).</div>
       <div className="flex flex-wrap gap-2"><button disabled={!!prog} onClick={() => void dl(3)} className="px-2 py-1 rounded border border-line inline-flex items-center gap-1 text-slate-200 disabled:opacity-50"><Download size={12} />Baixar essencial (~270 pedaços)</button>
