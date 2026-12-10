@@ -14,37 +14,84 @@ permissions:
   contents: write
 
 jobs:
-  # Se existir um zip "*atualizacao*.zip" na raiz do repositório (enviado pelo celular),
-  # ele é extraído por cima do projeto, o zip é apagado e o build segue com o resultado.
+  # Se existirem zips "*atualizacao*.zip" na raiz do repositório (enviados pelo celular), eles são extraídos por cima do projeto
+  # e apagados. Zips "em partes" (têm um .parte.json dentro: grupo, parte, total) mostram o andamento como pré-lançamentos
+  # (pré-map1, pré-map2...) sem gerar o .exe/.apk; quando a última parte chega, os pré-lançamentos somem e o build normal roda.
   apply:
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.fin.outputs.sha }}
+      build: ${{ steps.ap.outputs.build }}
     steps:
       - uses: actions/checkout@v4
-      - name: Aplicar zip de atualização (se houver)
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Aplicar zips de atualização (se houver)
+        id: ap
         run: |
           shopt -s nullglob nocaseglob
           zips=(*atualizacao*.zip)
-          if [ ${#zips[@]} -eq 0 ]; then echo "Nenhum zip de atualização na raiz."; exit 0; fi
+          : > /tmp/pre.txt; : > /tmp/done.txt
+          if [ ${#zips[@]} -eq 0 ]; then echo "Nenhum zip de atualização na raiz."; echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          declare -A TOT
           for z in "${zips[@]}"; do
             echo "Aplicando: $z"
             rm -rf /tmp/up && mkdir /tmp/up && unzip -q -o "$z" -d /tmp/up
             src=/tmp/up
             if [ "$(ls -A /tmp/up | wc -l)" -eq 1 ] && [ -d "/tmp/up/$(ls -A /tmp/up)" ]; then src="/tmp/up/$(ls -A /tmp/up)"; fi
-            (cd "$src" && tar --exclude='./.github' -cf - .) | tar -xf -
+            (cd "$src" && tar --exclude='./.github' --exclude='./.parte.json' -cf - .) | tar -xf -
+            if [ -f "$src/.parte.json" ]; then
+              g=$(python3 -c "import json;print(json.load(open('$src/.parte.json'))['grupo'])")
+              n=$(python3 -c "import json;print(int(json.load(open('$src/.parte.json'))['parte']))")
+              t=$(python3 -c "import json;print(int(json.load(open('$src/.parte.json'))['total']))")
+              mkdir -p .partes; echo "$n" >> ".partes/$g.txt"; sort -un ".partes/$g.txt" -o ".partes/$g.txt"
+              TOT[$g]=$t
+            fi
             git rm -q -f -- "$z"
           done
+          build=true
+          for g in "${!TOT[@]}"; do
+            t=${TOT[$g]}; c=$(wc -l < ".partes/$g.txt"); rec=$(paste -sd, ".partes/$g.txt")
+            if [ "$c" -ge "$t" ]; then echo "$g $t" >> /tmp/done.txt; git rm -q -f ".partes/$g.txt"
+            else echo "$g $t $rec" >> /tmp/pre.txt; fi
+          done
+          if [ ! -s /tmp/done.txt ] && [ -s /tmp/pre.txt ]; then build=false; fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -A
           git commit -m "Aplicar atualização enviada pelo celular"
-          git push
+          for i in 1 2 3; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then break; fi
+            echo "push falhou (tentativa $i), tentando de novo..."; sleep 6
+          done
       - id: fin
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Pré-lançamentos do andamento (pré-map1, pré-map2...) e limpeza ao concluir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          while read -r g t rec; do
+            [ -z "$g" ] && continue
+            falta=""; for i in $(seq 1 "$t"); do case ",$rec," in *",$i,"*) ;; *) falta="$falta $i";; esac; done
+            for n in ${rec//,/ }; do
+              tag="pre-$g$n"; title="pré-$g$n"
+              notes="Parte $n de $t aplicada. Partes recebidas: $rec. Faltam:${falta:- nenhuma}. O .exe e o .apk só são gerados quando a última parte chegar; então estes pré-lançamentos somem."
+              if gh release view "$tag" >/dev/null 2>&1; then gh release edit "$tag" --prerelease --title "$title" --notes "$notes"
+              else gh release create "$tag" --prerelease --latest=false --target "$sha" --title "$title" --notes "$notes"; fi
+            done
+          done < /tmp/pre.txt
+          while read -r g t; do
+            [ -z "$g" ] && continue
+            for i in $(seq 1 "$t"); do gh release delete "pre-$g$i" --cleanup-tag --yes >/dev/null 2>&1 || true; done
+          done < /tmp/done.txt
 
   windows:
     needs: apply
+    if: needs.apply.outputs.build == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,6 +111,7 @@ jobs:
 
   android:
     needs: apply
+    if: needs.apply.outputs.build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -90,6 +138,7 @@ jobs:
 
   release:
     needs: [apply, windows, android]
+    if: needs.apply.outputs.build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
