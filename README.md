@@ -62,6 +62,11 @@ O progresso fica salvo em cada aparelho; use Exportar/Importar JSON para levar d
 ## Atualizar pelo celular (um arquivo só)
 Envie o zip de atualização para a **raiz** do repositório (Add file → Upload files) com qualquer nome que contenha `atualizacao`. O fluxo extrai o zip por cima do projeto, apaga o zip, faz o commit e gera o release com o `.exe` e o `.apk`. Arquivos dentro de `.github/` não são aplicados por esse método (o GitHub não permite); se uma atualização mudar o fluxo, edite `release.yml` direto no site.
 
+## Aba Jogo (PC): grade de categorias (v1.11)
+O relatório do save aparece como uma grade de cartões (5 por linha no PC, 3 no celular), um por categoria: larvas, fragmentos de máscara e de receptáculo, entalhes, minério, diários, selos, ídolos, ovos arcanos e rançosos, mapas, marcadores, amuletos, habilidades e passagens. O quadrado preto é a imagem; ao tocar num cartão aparece o botão **Mais detalhes**, que abre a lista completa por região (busca e "só o que falta"). Cartões 100% completos ganham borda dourada e um selo.
+- **Imagens próprias:** coloque `src/assets/jogo/<id>.webp` (ou `.png`/`.jpg`) com o id da categoria: `grub`, `mask`, `vessel`, `notch`, `ore`, `journal`, `seal`, `idol`, `egg`, `rancid`, `maps`, `pins`, `charms`, `abilities`, `keys`. É detectado sozinho, sem editar código. Sem arquivo, usa uma imagem que o app já tem ou um ícone.
+- **Código:** `src/components/SaveSections.tsx` (grade e folha de detalhes) e `SaveSync.tsx` (conexão com o save).
+
 ## Vinculação PC ↔ celular (v1.10)
 Para ver no celular as informações do save que está no PC (relatório de itens e mapa marcado), o celular se vincula ao PC pela rede local (mesmo Wi-Fi). Não usa internet nem servidor de terceiros.
 - **No PC:** aba **Jogo (PC)** → **Vincular celular** → ligue o interruptor. Aparecem um **QR** e uma **chave numérica de 19 dígitos** (endereço do PC + código de 6 dígitos), válidos por 10 minutos ou até vincular um aparelho. Se o Windows perguntar sobre o Firewall, permita em redes privadas. Se o PC tiver mais de uma rede, escolha a do Wi-Fi na lista.
@@ -115,6 +120,9 @@ Cada aba tem seu ícone em `public/img/nav/<id>.webp` (mapas, rota, completude, 
 - A ligação número → item está em `src/data/imageMap.ts`; a lista com nome, origem na wiki e onde cada imagem é usada está em `docs/lista-imagens.csv`.
 - Para trocar uma imagem, substitua o arquivo com o mesmo número. Para criar uma variação, adicione `NNNv.webp` e inclua o número em `VARIANTS`.
 - O teste `images.test.ts` confere se todo número do mapa tem arquivo.
+
+## Versão 1.11.0
+Aba Jogo (PC) redesenhada: grade de categorias com imagem e progresso, botão "Mais detalhes" ao tocar e folha de detalhes por região; cartão de conexão mais simples (Sincronizar, Monitorar e opções avançadas recolhidas).
 
 ## Versão 1.10.0
 Vinculação PC ↔ celular por QR ou chave numérica (rede local): o celular lê o save do PC, mostra o relatório de itens e marca o mapa. Aba "Jogo (PC)" agora existe também no celular.

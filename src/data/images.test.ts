@@ -18,4 +18,8 @@ describe('imagens locais', () => {
     const arq = ['build/icon.png', 'public/icon.png', 'public/img/capa.webp', ...['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'].flatMap(d => [`build/android-icons/mipmap-${d}/ic_launcher.png`, `build/android-icons/mipmap-${d}/ic_launcher_foreground.png`])]
     expect(arq.filter(a => !existsSync(a))).toEqual([])
   })
+  it('imagens de reserva das categorias do save existem', () => {
+    const arq = ['054', '062', '091', '055', '051'].map(n => `public/img/${n}.webp`).concat(['mapas', 'amuletos', 'habilidades'].map(n => `public/img/nav/${n}.webp`))
+    expect(arq.filter(a => !existsSync(a))).toEqual([])
+  })
 })
