@@ -22,4 +22,8 @@ describe('imagens locais', () => {
     const arq = ['054', '062', '091', '055', '051'].map(n => `public/img/${n}.webp`).concat(['mapas', 'amuletos', 'habilidades'].map(n => `public/img/nav/${n}.webp`))
     expect(arq.filter(a => !existsSync(a))).toEqual([])
   })
+  it('as 15 categorias do save têm imagem própria em src/assets/jogo', () => {
+    const ids = ['grub', 'mask', 'vessel', 'notch', 'ore', 'journal', 'seal', 'idol', 'egg', 'rancid', 'maps', 'pins', 'charms', 'abilities', 'keys']
+    expect(ids.filter(i => !existsSync(`src/assets/jogo/${i}.webp`))).toEqual([])
+  })
 })
