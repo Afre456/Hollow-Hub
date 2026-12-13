@@ -5,6 +5,7 @@ import WikiLink from './WikiLink'
 import GameImage from './GameImage'
 import { localImages } from '../services/localImage'
 import { useSavesApi } from '../services/savesApi'
+import { benchForMap, lastBenchFromSave, setLastBench, useLastBench } from '../services/lastBench'
 type P = { done: Record<string, boolean> }
 const W = 'https://hollowknight.wiki/w/'
 const MAP = 'https://scripterswar.com/hollowknight/map'
@@ -19,7 +20,7 @@ export default function MapsView({ done }: P) {
   const box = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null), ready = useRef(false)
   const all = chapters.flatMap(c => c.objectives)
   const saves = useSavesApi(), tiles = window.electronAPI?.map
-  const [msg, setMsg] = useState(''), [err, setErr] = useState(false)
+  const lb = useLastBench(), [msg, setMsg] = useState(''), [err, setErr] = useState(false)
   const [tl, setTl] = useState<{ cached: number; total: number } | null>(null), [prog, setProg] = useState<{ done: number; total: number } | null>(null)
   const send = useCallback(async () => {
     if (!saves?.raw || !ready.current) return
@@ -27,15 +28,22 @@ export default function MapsView({ done }: P) {
     const r = await saves.raw(slot)
     if (!r.ok || !r.buffer) { setErr(true); setMsg('Save não enviado ao mapa: ' + (r.error ?? 'não encontrado')); return }
     frame.current?.contentWindow?.postMessage({ type: 'hk-save', buffer: r.buffer }, '*')
+    const rd = await saves.read(slot); if (rd.ok) setLastBench(lastBenchFromSave(rd.playerData))   // último banco (marcador no mapa)
   }, [saves])
+  const postBench = useCallback(() => {
+    if (!ready.current) return
+    const w = frame.current?.contentWindow; w?.postMessage({ type: 'hk-lastbench', bench: benchForMap(lb) }, '*')
+    if (sessionStorage.getItem('hh-focus-bench')) { sessionStorage.removeItem('hh-focus-bench'); w?.postMessage({ type: 'hk-lastbench-focus' }, '*') }
+  }, [lb])
+  useEffect(() => { postBench() }, [postBench])
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow || !e.data) return
-      if (e.data.type === 'hk-map-ready') { ready.current = true; void send() }
+      if (e.data.type === 'hk-map-ready') { ready.current = true; postBench(); void send() }
       if (e.data.type === 'hk-map-status') { setErr(!!e.data.error); setMsg(String(e.data.text)) }
     }
     window.addEventListener('message', on); return () => { window.removeEventListener('message', on); ready.current = false }
-  }, [send])
+  }, [send, postBench])
   useEffect(() => { if (saves?.raw) saves.watch(() => { void send() }) }, [saves, send])
   useEffect(() => { void tiles?.status().then(setTl); return tiles?.onProgress(p => setProg(p)) }, [tiles])
   const dl = async (lv: number) => { if (!tiles) return; setProg({ done: 0, total: 1 }); const r = await tiles.download(lv); setProg(null); setTl(await tiles.status()); setErr(!r.ok); setMsg(r.ok ? 'Mapa offline baixado.' : r.error ?? `Download incompleto (${r.failed ?? 0} falhas): verifique a internet e tente de novo.`) }
@@ -45,6 +53,7 @@ export default function MapsView({ done }: P) {
     </div>
     <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
       <button onClick={() => box.current?.requestFullscreen?.()} className="px-2 py-1 rounded border border-line inline-flex items-center gap-1 text-slate-200"><Maximize2 size={12} />Tela cheia</button>
+      {benchForMap(lb) && <button onClick={() => frame.current?.contentWindow?.postMessage({ type: 'hk-lastbench-focus' }, '*')} className="px-2 py-1 rounded border border-line inline-flex items-center gap-1 text-slate-200"><img src={`${import.meta.env.BASE_URL}img/ultimo-banco.webp`} alt="" width={14} height={14} />Ir ao último banco</button>}
       {saves?.raw && <button onClick={() => void send()} className="px-2 py-1 rounded border border-ice/60 inline-flex items-center gap-1 text-ice"><RefreshCw size={12} />Atualizar do save</button>}
       <a href={MAP} target="_blank" rel="noopener noreferrer" className="text-ice inline-flex items-center gap-1">Mapa original (online) <ExternalLink size={12} /></a>
       {msg && <span className={err ? 'text-amber-300' : 'text-gold'}>{msg}</span>}

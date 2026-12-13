@@ -110,7 +110,7 @@ export default function App() {
       </aside>
       <main key={view} className="view-in relative z-10 max-w-5xl mx-auto px-3 pt-16 pb-6 space-y-4">
         {view === 'mapas' && <MapsView done={done} />}
-        {view === 'jogo' && <GameLink merge={merge} counts={counts} />}
+        {view === 'jogo' && <GameLink merge={merge} counts={counts} onOpenMap={() => go('mapas')} />}
         {view === 'completude' && <Completion112 done={done} counts={counts} toggle={toggle} />}
         {view === 'colecionaveis' && <Collectibles done={done} toggle={toggle} counts={counts} setCount={setCount} />}
         {view === 'amuletos' && <CharmBuilder done={done} toggle={toggle} counts={counts} />}

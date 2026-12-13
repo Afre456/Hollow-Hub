@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name="google" content="notranslate"><meta name="theme-color" content="#49423E">
 <title>Hollow Knight Interactive Map</title>
 <link rel="icon" href="assets/favicon@328f400685bfc5b7616d.ico">
-<style>.miscGame-title{display:none}</style>
+<style>.miscGame-title{display:none}.hh-bench{background:none;border:0}.hh-bench img{position:absolute;left:2px;top:2px;width:44px;height:44px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.85))}.hh-bench i{position:absolute;left:2px;top:2px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(196,160,255,.95);animation:hhp 2.2s ease-out infinite}@keyframes hhp{from{transform:scale(.9);opacity:.95}to{transform:scale(2);opacity:0}}@media (prefers-reduced-motion:reduce){.hh-bench i{animation:none;opacity:.6}}</style>
 <script src="tiles/manifest-main.js"></script><script src="tiles/manifest-n3.js"></script><script src="tiles/manifest-n2a.js"></script><script src="tiles/manifest-n2b.js"></script><script src="tiles/manifest-n1a.js"></script><script src="tiles/manifest-n1b.js"></script>
 <script>
 /* Ponte do Hollow Hub (não faz parte do site original):
@@ -25,6 +25,30 @@
       setTimeout(function () { status('Save enviado ao mapa às ' + new Date().toLocaleTimeString()) }, 600)
     } catch (e) { status('Falha ao enviar o save ao mapa: ' + e.message, true) }
   }
+  /* 3) marcador do último banco em que o jogador salvou (o app envia {type:'hk-lastbench', bench:{label,pos,pos2}|null}); troca de posição junto com a imagem de fundo (capturas/esboço). */
+  var bench = null, marker = null, hooked = false, focusNext = false, placedSketch = null
+  var ICON = new URL('../img/ultimo-banco.webp', document.baseURI).href
+  function gmap() { return window.debug_gmap && window.debug_gmap.myMap }
+  function sketch(map) { var s = false; map.eachLayer(function (l) { if (l._url && /hk_sketch/.test(l._url)) s = true }); return s }
+  function place(tries) {
+    var map = gmap(), L = window.L
+    if (!map || !L) { if ((tries || 0) < 120) setTimeout(function () { place((tries || 0) + 1) }, 500); return }
+    /* a imagem de fundo pode trocar (capturas/esboço) sem aviso confiável: confere a cada 0,4 s e reposiciona */
+    if (!hooked) { hooked = true; setInterval(function () { var mp = gmap(); if (mp && bench && sketch(mp) !== placedSketch) place() }, 400) }
+    if (marker) { map.removeLayer(marker); marker = null }
+    placedSketch = sketch(map)
+    if (!bench || !bench.pos) return
+    var p = placedSketch && bench.pos2 ? bench.pos2 : bench.pos
+    marker = L.marker([p[0], p[1]], { zIndexOffset: 100000, keyboard: false, title: 'Último banco: ' + bench.label,
+      icon: L.divIcon({ className: 'hh-bench', html: '<i></i><img alt="" src="' + ICON + '">', iconSize: [48, 48], iconAnchor: [24, 24] }) }).addTo(map)
+    marker.bindTooltip('Último banco: ' + bench.label, { direction: 'top', offset: [0, -24] })
+    if (focusNext) { focusNext = false; map.setView([p[0], p[1]], Math.max(map.getZoom(), 4), { animate: true }) }
+  }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m) return
+    if (m.type === 'hk-lastbench') { bench = m.bench || null; place() }
+    if (m.type === 'hk-lastbench-focus') { focusNext = true; place() }
+  })
   window.addEventListener('message', function (ev) { var m = ev.data; if (m && m.type === 'hk-save' && m.buffer) deliver(m.buffer) })
   window.addEventListener('load', function () { try { parent.postMessage({ type: 'hk-map-ready' }, '*') } catch (e) {} })
 })()

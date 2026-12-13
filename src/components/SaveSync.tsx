@@ -5,8 +5,21 @@ import { buildReport, type Report } from '../services/saveReport'
 import type { SaveFile, SaveRead, GameInfo } from '../electron'
 import { useSavesApi } from '../services/savesApi'
 import SaveSections from './SaveSections'
-type P = { merge: (d: Record<string, boolean>, c: Record<string, number>) => void; counts: Record<string, number> }
-export default function SaveSync({ merge, counts }: P) {
+import { lastBenchFromSave, setLastBench, benchForMap, useLastBench } from '../services/lastBench'
+type P = { merge: (d: Record<string, boolean>, c: Record<string, number>) => void; counts: Record<string, number>; onOpenMap?: () => void }
+function LastBenchCard({ onOpenMap }: { onOpenMap?: () => void }) {
+  const lb = useLastBench()
+  if (!lb) return null
+  const exact = !!benchForMap(lb)
+  return <div className="flex items-center gap-3 p-3 rounded-2xl border border-[#7d5fc4]/50 bg-gradient-to-r from-[#241a3d]/80 to-panel">
+    <img src={`${import.meta.env.BASE_URL}img/ultimo-banco.webp`} alt="" width={56} height={56} className="w-14 h-14 shrink-0 drop-shadow-[0_2px_8px_rgba(150,110,255,.45)]" />
+    <div className="min-w-0 flex-1"><div className="text-[11px] uppercase tracking-widest text-[#b9a2f5]">Último banco</div>
+      <div className="font-serif text-lg text-slate-100 truncate">{lb.label}</div>
+      <div className="text-xs text-slate-400 truncate">{[lb.area !== lb.label ? lb.area : '', !lb.bench ? 'banco ainda não identificado' : !exact ? 'posição no mapa ainda não identificada' : ''].filter(Boolean).join(' · ')}</div></div>
+    {onOpenMap && <button onClick={() => { if (exact) sessionStorage.setItem('hh-focus-bench', '1'); onOpenMap() }} className="px-3 py-2 rounded-full border border-[#9a80e0] text-xs text-[#d6c8ff] whitespace-nowrap">{exact ? 'Ver no mapa' : 'Abrir mapa'}</button>}
+  </div>
+}
+export default function SaveSync({ merge, counts, onOpenMap }: P) {
   const api = useSavesApi(), game = window.electronAPI?.game, local = !!window.electronAPI?.saves
   const [dir, setDir] = useState(''); const [files, setFiles] = useState<SaveFile[]>([]); const [exists, setExists] = useState(true)
   const [slot, setSlot] = useState<number>(() => Number(localStorage.getItem('hk-save-slot')) || 1)
@@ -18,7 +31,7 @@ export default function SaveSync({ merge, counts }: P) {
     if (!r.ok || !r.playerData) { setMsg('Não consegui ler o save: ' + (r.error ?? 'formato desconhecido')); return }
     setRaw(r.sceneData ? { playerData: r.playerData, sceneData: r.sceneData } : r.playerData)
     const m = mapSave(r.playerData), R = buildReport(r.playerData, r.sceneData)
-    merge({ ...m.done, ...R.done }, { ...m.counts, ...R.counts }); setRep(R)
+    merge({ ...m.done, ...R.done }, { ...m.counts, ...R.counts }); setRep(R); setLastBench(lastBenchFromSave(r.playerData))
     setMsg(`${label} lido às ${new Date().toLocaleTimeString()}${R.version ? ` (jogo ${R.version})` : ''}: ${Object.keys({ ...m.done, ...R.done }).length} itens marcados, ${m.matched} campos reconhecidos.` + (m.matched < 10 ? ' Poucos campos reconhecidos: baixe o diagnóstico.' : ''))
   }, [merge])
   const sync = useCallback(async () => { if (api) apply(await api.read(slot), `Save ${slot}`) }, [api, slot, apply])
@@ -54,6 +67,7 @@ export default function SaveSync({ merge, counts }: P) {
             {raw != null && <button onClick={dl} className={btn}><Download size={12} />Diagnóstico (JSON)</button>}</div>
         </div></details>
     </div>
+    {rep && <LastBenchCard onOpenMap={onOpenMap} />}
     {rep && <SaveSections rep={rep} />}
     <p className="text-xs text-slate-500">Se algo não marcar, baixe o "Diagnóstico (JSON)" e envie para ajuste. Larvas, máscaras, receptáculos, entalhes e minério são conferidos sala por sala; relíquias, ovos e mapas usam os contadores do jogo.</p>
   </div>
